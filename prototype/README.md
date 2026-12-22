@@ -14,6 +14,8 @@ Working local proof of concept for **POC-BOOKING specification v0.1.1** and **PO
 
 **INC-06** adds simulated purchase and manual renewal to **Členstvo**. Open a saved choice, pick a simulated outcome and confirm. Success grants one period immediately or after the current period. The history shows success, decline and simulated timeout. After an interrupted response the page checks the saved attempt before offering a retry. [Approved INC-06 contract](spec/drafts/increment-06-simulated-purchase-renewal-http-v0.1.0.md#approval-record) · [INC-06 validation](reports/validation-inc-06.md)
 
+**INC-07** adds **Oznámenia** for clients and trainers. A new booking and its first cancellation notify the client and the effectively linked trainer. A saved training edit notifies the trainer and clients who hold confirmed places at that moment. Open the inbox to see event-time details and mark individual notices as read. [Approved INC-07 contract](spec/drafts/increment-07-in-app-inbox-http-v0.1.0.md#approval-record) · [INC-07 validation](reports/validation-inc-07.md)
+
 ## Spustenie vo Windows PowerShell
 
 Tested with **Python 3.13.7** on Windows and the exact resolved package versions in `requirements.txt`. Python 3.13 is recommended for reproducing this tested environment. No Node build, database server, cloud account or API key is required. Use a browser with JavaScript enabled.
@@ -48,7 +50,7 @@ The seeded accounts below use **`Demo123!`**. For staff administration, run `app
 
 The SQLite database is `prototype/runtime/booking.sqlite3`, with WAL sidecar files while running. Runtime files, sessions and `.venv` are ignored by `prototype/.gitignore`; do not commit or share them. Database initialization is explicit: the server never seeds or resets automatically. Repeating `python -m app.seed` preserves existing data and the original saved training dates. Future dates are relative to the original seed timestamp, so reset old demo data before a later presentation.
 
-For an existing database at schema 0.1.1 through 0.7.0, stop the server and run the explicit upgrade to **0.7.1** from `prototype/`. It preserves account and membership IDs, periods, bookings, eligible sessions, catalog references, trainer links, saved choices and receipts. Databases before 0.6.0 gain two fictional plans and empty selection history. Databases before 0.7.0 gain empty simulated payment history. On 0.7.0, migration validates existing paid periods and copies the original dates into their settlement receipts. The command refuses inconsistent data or a missing or invalid pending-checkout index. Refresh open Členstvo tabs after restarting the upgraded server.
+For an existing database at schema 0.1.1 through 0.7.1, stop the server and run the explicit upgrade to **0.8.0** from `prototype/`. It preserves account and membership IDs, periods, bookings, eligible sessions, catalog references, trainer links, saved choices and receipts. The inbox starts empty because it captures changes made after upgrade. Databases before 0.6.0 gain two fictional plans and empty selection history. Databases before 0.7.0 gain empty simulated payment history. On 0.7.0, migration validates existing paid periods and copies the original dates into their settlement receipts. The command refuses inconsistent data or a missing or invalid pending-checkout index. Refresh open browser tabs after restarting the upgraded server.
 
 ```powershell
 & .\.venv\Scripts\python.exe -m app.migrate
@@ -82,7 +84,7 @@ The optional JavaScript tests cover mutation recovery and training time display.
 node --test tests/mutations.test.mjs tests/training-times.test.mjs
 ```
 
-See [DEMO.md](DEMO.md) for the Slovak walkthrough and the linked validation reports. The live API schema at `/openapi.json` and `/docs` reports version 0.6.0 and includes the simulated attempt POST and status GET. Membership history now includes multiple periods and attempts. Checkout detail can return `settled`, and abandoning a settled checkout returns 409. `spec/openapi.generated.json` records the original 0.1.1 booking API. See the [booking contract](spec/prototype.md#6-approved-api-contract) and the [manifest](spec/manifest.yaml) for the versioned contracts.
+See [DEMO.md](DEMO.md) for the Slovak walkthrough and the linked validation reports. The live API schema at `/openapi.json` and `/docs` reports version 0.7.0 and includes the inbox list and mark-read operations. `spec/openapi.generated.json` records the original 0.1.1 booking API. See the [booking contract](spec/prototype.md#6-approved-api-contract) and the [manifest](spec/manifest.yaml) for the versioned contracts.
 
 ### Implementation notes and limits
 
@@ -95,6 +97,7 @@ See [DEMO.md](DEMO.md) for the Slovak walkthrough and the linked validation repo
 - Only confirmed bookings consume seats. Cancellation keeps history; rebooking uses a new ID, and old DELETE requests cannot cancel it. Past records do not automatically transition to completed.
 - Memberships and the initial training times are seeded. Trainers publish and edit their own future sessions through an effective catalog link. Administrators manage staff accounts, catalog entries and trainer links. Inactive catalog entries remain readable on existing trainings and bookings. The browser uses loopback HTTP sessions.
 - The client refreshes session details before submitting a booking. If the visible details changed, the client must confirm again. An edit can still commit after the refresh and before the booking. The booking uses the latest committed session and the confirmation shows its details.
+- Booking, first cancellation and a real training edit save their local notices in the same SQLite transaction. If saving the notices fails, the whole change rolls back. A later inbox outage leaves committed changes in place. Notices and read times survive restart and last until an explicit demo reset.
 
 ## Original compact handoff context
 

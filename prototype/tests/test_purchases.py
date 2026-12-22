@@ -11,7 +11,7 @@ from app.db import instant, stamp
 from app.main import create_app
 from app.migrate import upgrade
 from app.seed import initialize
-from conftest import book, code, remove_inc06_schema
+from conftest import book, code, remove_inc06_schema, remove_inc07_schema
 from test_accounts import CLIENT, SIGNUP, login
 from test_admin import admin, edit, find, parallel, provision, sign_in
 from test_memberships import CHOICES, CURRENT, HISTORY, path, save, selection
@@ -468,6 +468,7 @@ def test_SC_Y15_upgrade_070_validates_before_copying_receipt_dates(demo, damage)
     receipt = send(browser, choice, data).json()
     grant = receipt["settlement"]
     with demo.db.transaction(write=True) as conn:
+        remove_inc07_schema(conn)
         conn.execute("ALTER TABLE simulated_settlements DROP COLUMN valid_from")
         conn.execute("ALTER TABLE simulated_settlements DROP COLUMN valid_until")
         conn.execute("UPDATE metadata SET value='0.7.0' WHERE key='schema_version'")

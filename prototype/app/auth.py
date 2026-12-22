@@ -62,6 +62,12 @@ def require_access(session, role=None):
     return user
 
 
+def require_unexpired(session, now):
+    """Recheck the clock while the write lock keeps the authorized session row stable."""
+    if instant(session["expires_at"]) <= now:
+        raise BusinessError(401, "unauthorized")
+
+
 def authorize(conn, cookie, now, role=None):
     return require_access(session_context(conn, cookie, now), role)
 

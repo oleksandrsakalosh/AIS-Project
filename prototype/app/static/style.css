@@ -188,3 +188,7 @@
 @media (max-width: 1050px) {
   .header-inner { flex-wrap: wrap; }
 }
+.header-inner nav { flex-wrap: wrap; }
+.inbox-items .reservation-row { overflow-wrap: anywhere; }
+.inbox-items .reservation-side { flex-shrink: 0; }
+.inbox-items .inbox-changes { margin: 0; padding-left: 1.25rem; }

@@ -17,3 +17,7 @@ The original R-02, C-39/C-60 and I-01/I-04/I-05/I-06 context and supplied archit
 | `README.md`, `DEMO.md`, `reports/validation.md` | Actual tested setup/run/reset/test steps, walkthrough and scenario evidence. |
 
 Implementation order: persistent foundation and authentication; transaction-backed booking and contract tests; rendered UI and browser checks; handover and recorded results. Physical schema, indexes and compatible dependencies are delegated implementation details under the approved adaptation. No extra UML/ERD or company template tree is required.
+
+## INC-07 implementation
+
+The approved increment uses the existing SQLite transaction for booking, first cancellation and real training edits. `app/notifications.py` stores historical event facts and recipient read state. `app/migrate.py` and `app/seed.py` share its table definitions. `app/main.py` and `app/models.py` add the inbox page and JSON operations using the existing session and CSRF policy. `app/static/inbox.mjs` handles Slovak rendering and recovery after an interrupted mark. See the [approved contract](../spec/drafts/increment-07-in-app-inbox-http-v0.1.0.md) and [implementation validation](validation-inc-07.md).

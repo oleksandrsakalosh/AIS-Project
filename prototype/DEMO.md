@@ -63,6 +63,13 @@ Otvorte http://127.0.0.1:8000. Heslo predpripravených účtov je `Demo123!`. Re
 2. Vyberte **Úspech** a potvrďte. História ukáže jeden úspešný výsledok a nové aktívne obdobie. Obnovte stránku, otvorte detail výsledku a prejdite do rozvrhu. Rezerváciu vytvorte ako samostatný krok.
 3. Prihláste sa ako `anna` s aktívnym členstvom a vykonajte úspešnú simuláciu na 90 dní. Nové obdobie začne presne na konci aktuálneho. Ďalšie obnovenie bude možné, keď sa začne naplánované obdobie. [Overenie INC-06](reports/validation-inc-06.md)
 
+**INC-07 · Oznámenia**
+
+1. Prepojte účet `trener` s Marekom Novákom podľa INC-03. V oddelených reláciách sa prihláste ako `anna` a `trener`. Na čerstvých údajoch rezervujte **Funkčný tréning** ako Anna.
+2. Otvorte **Oznámenia** v oboch reláciách. Anna uvidí **Vaša rezervácia bola potvrdená** a tréner uvidí **Pribudla rezervácia**. Anna označí správu ako prečítanú a obnoví stránku. Trénerova správa zostane neprečítaná.
+3. V **Mojich tréningoch** zmeňte kapacitu Funkčného tréningu z 3 na 2. Tréner a klienti s potvrdenou rezerváciou uvidia zmenu kapacity. Klientka `dana` ju neuvidí.
+4. Ako Anna zrušte rezerváciu v **Mojich rezerváciách**. Anna a tréner dostanú oznámenie o zrušení. Po reštarte bez resetu overte obe histórie aj stav prečítania. [Overenie INC-07](reports/validation-inc-07.md)
+
 Zachovanie dát možno overiť zastavením a opätovným spustením servera bez resetu. Súbeh posledného miesta overujú automatické testy s nezávislými požiadavkami; rýchle klikanie v jednom prehliadači ho nedokazuje.
 
 ```powershell

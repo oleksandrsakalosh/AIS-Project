@@ -26,6 +26,9 @@
         {% elif user.role == 'trainer' %}
         <a href="/staff/training-schedule" {% if page == 'trainer-schedule' %}aria-current="page"{% endif %}>Moje tréningy</a>
         {% endif %}
+        {% if user.role in ('client', 'trainer') %}
+        <a href="/inbox" {% if page == 'inbox' %}aria-current="page"{% endif %}>Oznámenia</a>
+        {% endif %}
       </nav>
       <div class="account"><span class="account-name">{{ user.username }}<small>{{ role_labels[user.role] }}</small></span><button id="logout" class="button button-quiet">Odhlásiť sa</button></div>
       {% else %}<span class="header-note">Viac pohybu. Menej vybavovania.</span>{% endif %}

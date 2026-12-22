@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Oznámenia{% endblock %}
+{% block content %}
+<section class="page-heading" id="inbox-heading" data-account-id="{{ user.id }}" data-role="{{ user.role }}">
+  <div>
+    <h1>Oznámenia</h1>
+    <p>Oznámenia zachytávajú stav v čase udalosti.</p>
+  </div>
+  <a class="button button-outline" href="{{ '/my-reservations' if user.role == 'client' else '/schedule' }}">
+    {{ 'Moje rezervácie' if user.role == 'client' else 'Zobraziť rozvrh' }}
+  </a>
+</section>
+<div class="toolbar">
+  <p id="inbox-count" role="status"></p>
+  <button id="inbox-refresh" class="button button-outline" type="button" disabled>Obnoviť</button>
+</div>
+<section id="inbox-items" class="reservation-list inbox-items" aria-label="Vaše oznámenia" aria-busy="true">
+  <p class="empty">Načítavam oznámenia…</p>
+</section>
+{% endblock %}

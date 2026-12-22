@@ -85,6 +85,7 @@ def remove_inc05_schema(conn):
 
 
 def remove_inc06_schema(conn):
+    remove_inc07_schema(conn)
     conn.execute("DROP TABLE simulated_settlements")
     conn.execute("DROP TABLE payment_attempts")
     conn.execute("DROP INDEX checkout_owner")
@@ -94,3 +95,8 @@ def remove_inc06_schema(conn):
                  "WHERE abandoned_at IS NULL")
     conn.execute("DROP INDEX membership_by_user")
     conn.execute("CREATE UNIQUE INDEX legacy_membership_owner ON memberships(user_id)")
+
+
+def remove_inc07_schema(conn):
+    conn.execute("DROP TABLE notifications")
+    conn.execute("DROP TABLE notification_events")

@@ -3,7 +3,8 @@ from typing import Annotated, Literal
 from unicodedata import category, normalize
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from pydantic import model_validator
+from pydantic import model_validator, with_config
+from typing_extensions import TypedDict
 
 from .db import instant, stamp
 
@@ -346,3 +347,69 @@ class ReservationList(BaseModel):
 class MutationResult(BaseModel):
     id_rezervacie: int
     stav: Literal["confirmed", "cancelled"]
+
+
+NoticeInstant = Annotated[str, Field(pattern=f"^{UTC_INSTANT}$", json_schema_extra={"format": "date-time"})]
+
+
+class NoticeTraining(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id_treningu: AccountNumber
+    aktivita: str
+    priestor: str
+    starts_at: NoticeInstant
+    ends_at: NoticeInstant
+    capacity: AccountNumber
+
+
+@with_config(ConfigDict(extra="forbid"))
+class PreviousTraining(TypedDict, total=False):
+    aktivita: str
+    priestor: str
+    starts_at: NoticeInstant
+    ends_at: NoticeInstant
+    capacity: AccountNumber
+
+
+class NoticeRead(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    notification_id: AccountNumber
+    read_at: NoticeInstant
+
+
+class Notice(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    notification_id: AccountNumber
+    created_at: NoticeInstant
+    read_at: NoticeInstant | None
+    training: NoticeTraining
+
+
+class ReservationNotice(Notice):
+    kind: Literal["reservation_confirmed", "reservation_cancelled"]
+    previous: None
+
+
+class TrainingNotice(Notice):
+    kind: Literal["training_changed"]
+    previous: Annotated[PreviousTraining, Field(min_length=1)]
+
+
+NoticeItem = Annotated[ReservationNotice | TrainingNotice, Field(discriminator="kind")]
+
+
+class InboxView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    items: list[NoticeItem]
+    unread_count: Annotated[int, Field(ge=0)]
+
+
+class NotificationError(BaseModel):
+    class NotificationErrorDetail(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        code: Literal["unauthorized", "forbidden", "csrf_invalid", "validation",
+                      "notification_not_found", "internal_error", "storage_unavailable"]
+        message: str
+
+    model_config = ConfigDict(extra="forbid")
+    error: NotificationErrorDetail

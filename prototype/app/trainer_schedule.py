@@ -1,7 +1,7 @@
 """Trainer-owned scheduling commands on the shared booking transaction."""
 import json
 
-from . import auth
+from . import auth, notifications
 from .db import instant
 from .errors import BusinessError
 
@@ -136,6 +136,7 @@ def edit(db, cookie, csrf, training_id, data):
         if moved:
             require_allocation(conn, trainer["id"], data, existing_id=training_id)
         now = db.clock()
+        auth.require_unexpired(context, now)
         require_future(current["starts_at"], now, "training_started")
         require_future(data.starts_at, now)
         if not details_changed and current["capacity"] == data.capacity:
@@ -145,4 +146,6 @@ def edit(db, cookie, csrf, training_id, data):
                                     data.starts_at if interval_changed else current["starts_at"],
                                     data.ends_at if interval_changed else current["ends_at"],
                                     data.capacity, training_id))
-        return item(editor_row(conn, training_id, trainer["id"]))
+        saved = editor_row(conn, training_id, trainer["id"])
+        notifications.training_changed(conn, current, saved, now)
+        return item(saved)

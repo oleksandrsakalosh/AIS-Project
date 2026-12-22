@@ -3,14 +3,14 @@ import argparse
 import sqlite3
 from pathlib import Path
 
-from . import membership
+from . import membership, notifications
 from .db import Database, DEFAULT_DB, instant, utc_now
 from .errors import BusinessError
 from .models import MAX_SAFE_INTEGER
 
 
-SCHEMA_VERSION = "0.7.1"
-LEGACY_VERSIONS = ("0.1.1", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0")
+SCHEMA_VERSION = "0.8.0"
+LEGACY_VERSIONS = ("0.1.1", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.7.1")
 PENDING_CHECKOUT = "abandoned_at IS NULL AND settled_at IS NULL"
 
 
@@ -336,7 +336,17 @@ def upgrade(path=DEFAULT_DB):
         validate_membership_rows(conn)
         if version == SCHEMA_VERSION:
             validate_current_purchase_schema(conn)
+            require_tables(conn, {
+                "notification_events": "id kind source_id source_version created_at training previous",
+                "notifications": "id event_id account_id read_at",
+            })
+            notifications.validate_storage(conn)
             return False
+        if version == "0.7.1":
+            validate_current_purchase_schema(conn)
+            notifications.create_storage(conn)
+            conn.execute("UPDATE metadata SET value=? WHERE key='schema_version'", (SCHEMA_VERSION,))
+            return True
         if version == "0.7.0":
             validate_current_purchase_schema(conn, receipt_dates=False)
         if version in ("0.1.1", "0.2.0"):
@@ -352,6 +362,7 @@ def upgrade(path=DEFAULT_DB):
             create_purchase_records(conn)
         add_settlement_receipt_dates(conn)
         validate_current_purchase_schema(conn)
+        notifications.create_storage(conn)
         conn.execute("UPDATE metadata SET value=? WHERE key='schema_version'", (SCHEMA_VERSION,))
     return True
 

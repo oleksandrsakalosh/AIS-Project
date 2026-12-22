@@ -89,6 +89,19 @@ local_increments:
     approval_evidence: "User confirmation and IMPLEMENT_CHANGE authorization on 2026-12-22 in contract Approval record. Local simulation only."
     validation: "prototype/reports/validation-inc-06.md"
 
+  - id: "INC-07"
+    requirements: ["R-06 local in-app adaptation", "CP-08", "R-02 AC-02-1", "R-04 training changes", "R-07 recipient access"]
+    status: "implemented"
+    specification_draft: "prototype/spec/drafts/course-project-preparation.md#implementation-increments"
+    contract:
+      id: "INC-07-IN-APP-INBOX-HTTP"
+      version: "0.1.0"
+      status: "approved"
+      location: "prototype/spec/drafts/increment-07-in-app-inbox-http-v0.1.0.md"
+    decisions: ["DEC-C07", "DEC-C21", "DEC-C22", "DEC-C23"]
+    approval_evidence: "User confirmation and IMPLEMENT_CHANGE authorization on 2026-12-22, recorded in contract Approval record."
+    validation: "prototype/reports/validation-inc-07.md"
+
 project_sources:
   - path: "docs/Informačný_systém_pre_správu_športového_centra.pdf"
     use: "pp. 2, 5, 11-19: scope, services, responsibilities, R-02, C-39/C-60, I-01/I-05/I-06, C-01"

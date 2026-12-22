@@ -12,8 +12,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from pydantic import WithJsonSchema
 
-from . import accounts, auth, booking, catalog, checkouts, membership, schedule, trainer_schedule
+from . import accounts, auth, booking, catalog, checkouts, membership, notifications, schedule, trainer_schedule
 from .db import Database, DEFAULT_DB, utc_now
 from .errors import BusinessError, error_body
 from .models import (BookingInput, LoginInput, TrainingList, MembershipResponse,
@@ -24,7 +25,7 @@ from .models import (BookingInput, LoginInput, TrainingList, MembershipResponse,
                      TrainerCatalogView, TrainerLinkUpdate, TrainingCreate, TrainingEdit,
                      TrainingEditorItem, TrainerScheduleView, Selection, Plans, MembershipHistory, Checkout,
                      MembershipError, SavedCheckout, AbandonedCheckout, Simulation, RequestID,
-                     PaymentAttempt, SuccessfulAttempt)
+                     PaymentAttempt, SuccessfulAttempt, InboxView, NoticeRead, NotificationError, MAX_SAFE_INTEGER)
 
 HERE = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(HERE / "templates"))
@@ -37,6 +38,7 @@ TRAINER_SCHEDULE_PAGE = "/staff/training-schedule"
 MEMBERSHIPS = "/api/memberships"
 CHECKOUTS = MEMBERSHIPS + "/checkouts"
 ATTEMPTS = CHECKOUTS + "/{checkout_id}/attempts"
+NOTIFICATIONS = "/api/notifications"
 MEMBER_SESSION = [Depends(APIKeyCookie(name=auth.COOKIE, scheme_name="Session", auto_error=False))]
 CSRFHeader = Annotated[str, Header(alias="X-CSRF-Token")]
 MEMBER_ERRORS = {
@@ -46,6 +48,12 @@ MEMBER_ERRORS = {
 }
 CHECKOUT_ERRORS = {**MEMBER_ERRORS, 404: {"model": MembershipError, "description": "checkout_not_found"}}
 WRITE_DENIED = {"model": MembershipError, "description": "forbidden or csrf_invalid"}
+INBOX_ERRORS = {status: {**error, "model": NotificationError} for status, error in MEMBER_ERRORS.items()}
+INBOX_WRITE_ERRORS = {
+    **INBOX_ERRORS,
+    403: {"model": NotificationError, "description": "forbidden or csrf_invalid"},
+    404: {"model": NotificationError, "description": "notification_not_found"},
+}
 Y1_ERRORS = {
     **MEMBER_ERRORS, 403: WRITE_DENIED,
     **{status: {"model": MembershipError, "description": reason}
@@ -58,6 +66,11 @@ Y1_ERRORS = {
 CLIENT_ROUTES = ("/memberships/current", "/reservations", PROFILE)
 ROLE_LABELS = {"client": "Klient", "trainer": "Tréner", "reception": "Recepcia", "admin": "Administrátor"}
 DecimalID = Annotated[str, PathField(pattern=r"^[0-9]+$")]
+NoticePathID = Annotated[
+    str, PathField(pattern=r"^[0-9]+$", description="ASCII decimal digits only"),
+    WithJsonSchema({"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER}),
+]
+InboxCSRFHeader = Annotated[str, Header(alias="X-CSRF-Token", min_length=1)]
 
 
 def id_number(value):
@@ -90,7 +103,7 @@ async def validate_membership_request(request):
 
 
 def create_app(db_path=None, clock=utc_now):
-    application = FastAPI(title="POC-BOOKING-API", version="0.6.0")
+    application = FastAPI(title="POC-BOOKING-API", version="0.7.0")
     application.state.db = Database(db_path or os.environ.get("POC_DB_PATH", DEFAULT_DB), clock)
     db = application.state.db
     application.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
@@ -98,7 +111,7 @@ def create_app(db_path=None, clock=utc_now):
     def storage_error(request, status, code):
         if request.method == "GET" and request.url.path in (
             "/login", "/register", "/profile", "/schedule", "/my-reservations", "/staff",
-            "/admin/accounts", "/admin/catalog", TRAINER_SCHEDULE_PAGE, "/memberships",
+            "/admin/accounts", "/admin/catalog", TRAINER_SCHEDULE_PAGE, "/memberships", "/inbox",
         ):
             return HTMLResponse(
                 '<!doctype html><html lang="sk"><meta charset="utf-8"><title>Údaje sú nedostupné</title>'
@@ -115,13 +128,14 @@ def create_app(db_path=None, clock=utc_now):
         trainer_route = path == TRAINER_SCHEDULE or path.startswith(TRAINER_SCHEDULE + "/")
         admin = catalog_route or path == ADMIN or path.startswith(ADMIN + "/")
         membership_route = path.startswith(MEMBERSHIPS + "/")
+        inbox_route = path == NOTIFICATIONS or path.startswith(NOTIFICATIONS + "/")
         client_only = membership_route or path in CLIENT_ROUTES or path.startswith("/reservations/")
         protected = admin or client_only or path == "/trainings"
         signup = path == REGISTRATION and method == "POST"
         session_endpoint = path in ("/login", "/logout") and method == "POST"
         request.state.cookie = request.cookies.get(auth.COOKIE)
         try:
-            if trainer_route or protected or session_endpoint or signup:
+            if trainer_route or protected or session_endpoint or signup or inbox_route:
                 if trainer_route:
                     with db.transaction() as conn:
                         context, _, _ = trainer_schedule.access(conn, request.state.cookie, db.clock())
@@ -129,6 +143,8 @@ def create_app(db_path=None, clock=utc_now):
                     context = auth.current_session(db, request.state.cookie)
                 if protected:
                     auth.require_access(context, "admin" if admin else "client" if client_only else None)
+                if inbox_route:
+                    notifications.require_recipient(context)
                 if signup and auth.user_summary(context) is not None:
                     raise BusinessError(403, "already_signed_in")
                 if method not in ("GET", "HEAD", "OPTIONS"):
@@ -145,6 +161,8 @@ def create_app(db_path=None, clock=utc_now):
                             raise BusinessError(422, "validation") from exc
                 if membership_route:
                     await validate_membership_request(request)
+                if inbox_route and (request.url.query or await request.body()):
+                    raise BusinessError(422, "validation")
             response = await call_next(request)
         except BusinessError as exc:
             response = JSONResponse(error_body(exc.code), status_code=exc.status)
@@ -164,7 +182,9 @@ def create_app(db_path=None, clock=utc_now):
 
     @application.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
-        if request.url.path in (REGISTRATION, PROFILE) or request.url.path.startswith((ADMIN, CATALOG, TRAINER_SCHEDULE, MEMBERSHIPS)):
+        if request.url.path in (REGISTRATION, PROFILE) or request.url.path.startswith(
+            (ADMIN, CATALOG, TRAINER_SCHEDULE, MEMBERSHIPS, NOTIFICATIONS)
+        ):
             # FastAPI's default validation response can include submitted values.
             return JSONResponse(error_body("validation"), status_code=422)
         if request.url.path == "/login":
@@ -356,6 +376,17 @@ def create_app(db_path=None, clock=utc_now):
     def delete_reservation(id_rezervacie: Annotated[int, PathField(gt=0)], request: Request):
         return booking.cancel_reservation(db, request.state.cookie, id_rezervacie)
 
+    @application.get(NOTIFICATIONS, response_model=InboxView, operation_id="listOwnNotifications",
+                     dependencies=MEMBER_SESSION, responses=INBOX_ERRORS)
+    def list_notifications(request: Request):
+        return notifications.inbox(db, request.state.cookie)
+
+    @application.put(NOTIFICATIONS + "/{notification_id}/read", response_model=NoticeRead,
+                     operation_id="markOwnNotificationRead", dependencies=MEMBER_SESSION,
+                     responses=INBOX_WRITE_ERRORS)
+    def mark_notification_read(notification_id: NoticePathID, request: Request, csrf: InboxCSRFHeader):
+        return notifications.mark_read(db, request.state.cookie, csrf, id_number(notification_id))
+
     def page(request, name, audience=None):
         context = auth.current_session(db, request.state.cookie)
         user = auth.user_summary(context)
@@ -366,6 +397,8 @@ def create_app(db_path=None, clock=utc_now):
         if audience in ("staff", "admin", "trainer") and user["role"] == "client":
             return RedirectResponse("/schedule", status_code=303)
         if audience in ("admin", "trainer") and user["role"] != audience:
+            return RedirectResponse("/staff", status_code=303)
+        if audience == "inbox" and user["role"] not in notifications.INBOX_ROLES:
             return RedirectResponse("/staff", status_code=303)
         return templates.TemplateResponse(request=request, name=name + ".html",
                                           context={"user": user, "page": name, "role_labels": ROLE_LABELS})
@@ -405,6 +438,10 @@ def create_app(db_path=None, clock=utc_now):
     @application.get("/staff", include_in_schema=False)
     def staff_page(request: Request):
         return page(request, "staff", "staff")
+
+    @application.get("/inbox", include_in_schema=False)
+    def inbox_page(request: Request):
+        return page(request, "inbox", "inbox")
 
     @application.get(TRAINER_SCHEDULE_PAGE, include_in_schema=False)
     def trainer_schedule_page(request: Request):

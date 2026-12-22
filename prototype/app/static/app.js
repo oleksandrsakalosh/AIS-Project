@@ -53,12 +53,12 @@ function notice(text, error = false) {
   if (error) { box.tabIndex = -1; box.focus(); }
 }
 
-async function api(path, options = {}) {
+async function api(path, options = {}, redirectOnUnauthorized = true) {
   const {response, body} = await fetchJson(path, {...options, credentials: 'same-origin', cache: 'no-store',
     headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf || '', ...options.headers}});
   if (!response.ok) {
     const code = body?.error?.code || (response.status === 422 ? 'validation' : 'internal_error');
-    if (code === 'unauthorized' && page !== 'login' && page !== 'register') signIn();
+    if (code === 'unauthorized' && redirectOnUnauthorized && page !== 'login' && page !== 'register') signIn();
     throw Object.assign(new Error(), {code, status: response.status});
   }
   return body;
@@ -385,7 +385,100 @@ function setupAdmin() {
   return reload();
 }
 
+function bootInbox() {
+  const heading = $('#inbox-heading');
+  const list = $('#inbox-items');
+  const refresh = $('#inbox-refresh');
+  const logout = $('#logout');
+  const inboxApi = (path, options) => api(path, options, false);
+  let inbox, loading = false, signingOut = false;
+
+  function showState(message, retry = false) {
+    $('#inbox-count').textContent = '';
+    list.replaceChildren(element('p', 'empty', message));
+    list.setAttribute('aria-busy', String(!retry));
+    refresh.textContent = retry ? 'Skúsiť znova' : 'Obnoviť';
+    refresh.disabled = !retry;
+  }
+
+  async function loadInbox() {
+    if (loading || signingOut || inbox) return;
+    loading = true;
+    showState('Načítavam oznámenia…');
+    try {
+      const {setupInbox} = await import('./inbox.mjs');
+      if (signingOut) return;
+      inbox = setupInbox({api: inboxApi, element, notice, signIn});
+      refresh.removeEventListener('click', retryStartup);
+    } catch {
+      if (!signingOut) {
+        refresh.addEventListener('click', retryStartup);
+        showState('Oznámenia sa nepodarilo spustiť. Obnovte stránku a skúste znova.', true);
+      }
+    } finally {
+      loading = false;
+    }
+  }
+
+  function retryStartup() {
+    // A module load failure can be cached for the lifetime of this document.
+    window.location.reload();
+  }
+
+  function ownsInbox(session) {
+    if (!session.user) {
+      signIn();
+      return false;
+    }
+    if (String(session.user.id) !== heading.dataset.accountId || session.user.role !== heading.dataset.role) {
+      window.location.replace(session.user.role === 'client' ? '/schedule' : '/staff');
+      return false;
+    }
+    return true;
+  }
+
+  async function reconcileLogout() {
+    refresh.disabled = true;
+    try {
+      if (!ownsInbox(await inboxApi('/session'))) return;
+      refresh.removeEventListener('click', reconcileLogout);
+      signingOut = false;
+      logout.disabled = false;
+      notice('Prihlásenie je stále aktívne. Odhlásenie môžete skúsiť znova.', true);
+      if (inbox) inbox.resume();
+      else void loadInbox();
+    } catch {
+      showState('Odhlásenie sa nepodarilo overiť. Skúste znova overiť prihlásenie.', true);
+      refresh.addEventListener('click', reconcileLogout);
+    }
+  }
+
+  logout.addEventListener('click', async () => {
+    if (signingOut) return;
+    signingOut = true;
+    logout.disabled = true;
+    $('#message').hidden = true;
+    inbox?.pause();
+    refresh.removeEventListener('click', retryStartup);
+    showState('Overujem odhlásenie…');
+    try {
+      const session = await inboxApi('/session');
+      if (!ownsInbox(session)) return;
+      await inboxApi('/logout', {method: 'POST', headers: {'X-CSRF-Token': session.csrf_token}});
+      signIn();
+    } catch {
+      await reconcileLogout();
+    }
+  });
+  refresh.addEventListener('click', retryStartup);
+  void loadInbox();
+}
+
 async function boot() {
+  if (page === 'inbox') {
+    bootInbox();
+    return;
+  }
   try {
     const session = await api('/session');
     user = session.user; csrf = session.csrf_token;
