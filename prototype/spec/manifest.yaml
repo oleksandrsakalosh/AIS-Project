@@ -64,6 +64,18 @@ local_increments:
     decisions: ["DEC-C03", "DEC-C04", "DEC-C13", "DEC-C14"]
     approval_evidence: "User approval and IMPLEMENT_CHANGE authorization on 2026-11-23, recorded in contract section 7"
     validation: "prototype/reports/validation-inc-04.md"
+  - id: "INC-05"
+    requirements: ["R-03 membership selection and history", "CP-04", "R-07 client access", "R-02/CP-05 compatibility"]
+    status: "implemented"
+    specification_draft: "prototype/spec/drafts/course-project-preparation.md#implementation-increments"
+    contract:
+      id: "INC-05-MEMBERSHIP-SELECTION-HTTP"
+      version: "0.1.0"
+      status: "approved"
+      location: "prototype/spec/drafts/increment-05-membership-selection-http-v0.1.0.md"
+    decisions: ["DEC-C05", "DEC-C06", "DEC-C15", "DEC-C16"]
+    approval_evidence: "User confirmation and IMPLEMENT_CHANGE authorization on 2026-12-22 in contract Approval record. INC-05 only. No payments or activation."
+    validation: "prototype/reports/validation-inc-05.md"
 
 project_sources:
   - path: "docs/Informačný_systém_pre_správu_športového_centra.pdf"

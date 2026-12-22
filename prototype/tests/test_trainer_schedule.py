@@ -378,7 +378,7 @@ def test_SC_S10_migration_rolls_back_overcapacity(demo):
     with demo.db.transaction() as conn:
         assert conn.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()[0] == "0.4.0"
         assert "version" not in [row["name"] for row in conn.execute("PRAGMA table_info(trainings)")]
-        assert SCHEMA_VERSION == "0.5.0"
+        assert SCHEMA_VERSION == "0.6.0"
 
 
 @pytest.mark.parametrize("schema_version", ["0.4.0", SCHEMA_VERSION])

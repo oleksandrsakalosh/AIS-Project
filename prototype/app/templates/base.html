@@ -18,6 +18,7 @@
         <a href="/schedule" {% if page == 'schedule' %}aria-current="page"{% endif %}>Rozvrh</a>
         {% if user.role == 'client' %}
         <a href="/my-reservations" {% if page == 'reservations' %}aria-current="page"{% endif %}>Moje rezervácie</a>
+        <a href="/memberships" {% if page == 'memberships' %}aria-current="page"{% endif %}>Členstvo</a>
         <a href="/profile" {% if page == 'profile' %}aria-current="page"{% endif %}>Môj profil</a>
         {% elif user.role == 'admin' %}
         <a href="/admin/accounts" {% if page == 'admin' %}aria-current="page"{% endif %}>Účty</a>

@@ -356,7 +356,7 @@ def test_SC_P20_html_auth_pages_and_contract_metadata(demo):
     assert 'href="/my-reservations"' not in trainer.get("/schedule").text
     assert trainer.get("/my-reservations",follow_redirects=False).headers["location"] == "/staff"
     document = anna.get("/openapi.json").json()
-    assert document["info"]["version"] == "0.4.0"
+    assert document["info"]["version"] == "0.5.0"
     assert set(document["paths"]) == {
         "/health", "/session", "/login", "/logout", "/trainings", "/memberships/current",
         "/reservations", "/reservations/{id_rezervacie}", "/api/admin/accounts",
@@ -364,6 +364,8 @@ def test_SC_P20_html_auth_pages_and_contract_metadata(demo):
         "/api/admin/catalog/{kind}", "/api/admin/catalog/{kind}/{entry_id}/name",
         "/api/admin/catalog/{kind}/{entry_id}/status", "/api/admin/catalog/trainers/{entry_id}/account",
         "/api/trainer/schedule", "/api/trainer/schedule/{id_treningu}",
+        "/api/memberships/plans", "/api/memberships/history",
+        "/api/memberships/checkouts", "/api/memberships/checkouts/{checkout_id}",
     }
     assert document["components"]["schemas"]["SessionUser"]["properties"]["role"]["enum"] == [
         "client", "trainer", "reception", "admin"

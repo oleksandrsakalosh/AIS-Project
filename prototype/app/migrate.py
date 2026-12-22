@@ -1,12 +1,50 @@
 """Explicit, in-place upgrade for existing local demo databases."""
 import argparse
+import sqlite3
 from pathlib import Path
 
 from .db import Database, DEFAULT_DB, instant
 from .models import MAX_SAFE_INTEGER
 
 
-SCHEMA_VERSION = "0.5.0"
+SCHEMA_VERSION = "0.6.0"
+
+
+def create_membership_choices(conn):
+    """Same fixtures and constraints on fresh initialization and in-place upgrade."""
+    conn.execute("""
+        CREATE TABLE membership_plans (
+            plan_id INTEGER PRIMARY KEY CHECK(plan_id BETWEEN 1 AND 9007199254740991),
+            plan_version INTEGER NOT NULL CHECK(plan_version BETWEEN 1 AND 9007199254740991),
+            name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 80),
+            amount_minor INTEGER NOT NULL CHECK(amount_minor BETWEEN 1 AND 9007199254740991),
+            currency TEXT NOT NULL CHECK(currency='EUR'),
+            duration_days INTEGER NOT NULL CHECK(duration_days BETWEEN 1 AND 9007199254740991),
+            selectable INTEGER NOT NULL DEFAULT 1 CHECK(selectable IN (0,1))
+        )
+    """)
+    conn.executemany("""
+        INSERT INTO membership_plans(plan_id,plan_version,name,amount_minor,currency,duration_days)
+        VALUES (?,1,?,?,'EUR',?)
+    """, [(1, "30 dní", 3000, 30), (2, "90 dní", 7500, 90)])
+    conn.execute("""
+        CREATE TABLE membership_checkouts (
+            checkout_id INTEGER PRIMARY KEY AUTOINCREMENT CHECK(checkout_id BETWEEN 1 AND 9007199254740991),
+            user_id INTEGER NOT NULL REFERENCES users(id),
+            request_id TEXT NOT NULL,
+            plan_id INTEGER NOT NULL REFERENCES membership_plans(plan_id),
+            plan_version INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            amount_minor INTEGER NOT NULL,
+            currency TEXT NOT NULL,
+            duration_days INTEGER NOT NULL,
+            created_at TEXT NOT NULL,
+            abandoned_at TEXT,
+            UNIQUE(user_id,request_id)
+        )
+    """)
+    conn.execute("CREATE UNIQUE INDEX one_pending_checkout ON membership_checkouts(user_id) "
+                 "WHERE abandoned_at IS NULL")
 
 
 def upgrade_accounts(conn, version):
@@ -96,16 +134,24 @@ def upgrade(path=DEFAULT_DB):
         if metadata.get("application") != "POC-BOOKING":
             raise ValueError("Refusing to upgrade a database not owned by this demo")
         version = metadata.get("schema_version")
-        if version not in ("0.1.1", "0.2.0", "0.3.0", "0.4.0", SCHEMA_VERSION):
+        if version not in ("0.1.1", "0.2.0", "0.3.0", "0.4.0", "0.5.0", SCHEMA_VERSION):
             raise ValueError(f"Unsupported demo schema version: {version}")
+        # Current membership, history and booking all depend on the legacy
+        # entitlement table, even when there are no membership rows yet.
+        required = {"id", "user_id", "kind", "status", "valid_from", "valid_until"}
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(memberships)")}
+        if not required.issubset(columns):
+            raise ValueError("Missing or incomplete memberships table. Restore the demo database before upgrading.")
         validate_training_rows(conn)
         if version == SCHEMA_VERSION:
             return False
         if version in ("0.1.1", "0.2.0"):
             upgrade_accounts(conn, version)
-        if version != "0.4.0":
+        if version in ("0.1.1", "0.2.0", "0.3.0"):
             upgrade_catalog(conn)
-        upgrade_schedule(conn)
+        if version != "0.5.0":
+            upgrade_schedule(conn)
+        create_membership_choices(conn)
         conn.execute("UPDATE metadata SET value=? WHERE key='schema_version'", (SCHEMA_VERSION,))
     return True
 
@@ -118,6 +164,8 @@ def main():
         upgraded = upgrade(args.db)
     except ValueError as exc:
         parser.exit(1, f"Demo database migration refused: {exc}\n")
+    except sqlite3.DatabaseError:
+        parser.exit(1, "Cannot upgrade the local database. Check the file, permissions and schema.\n")
     print("Demo database upgraded." if upgraded else "Demo database is already current.")
 
 

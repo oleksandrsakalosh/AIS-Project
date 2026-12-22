@@ -1,4 +1,5 @@
-import {submitOnce} from './mutations.mjs';
+import {fetchJson, submitOnce} from './mutations.mjs';
+import {clearChoiceRecovery, setupMemberships} from './memberships.mjs';
 import {clearCatalogRecovery, setupCatalog} from './catalog.mjs';
 import {clearTrainingRecovery, setupTrainerSchedule} from './trainer-schedule.mjs';
 import {bratislavaDate as date, bratislavaTime as time, trainingTime} from './training-times.mjs';
@@ -35,6 +36,7 @@ const roleLabels = {client: 'Klient', trainer: 'Tréner', reception: 'Recepcia',
 const statusLabels = {active: 'Aktívny', disabled: 'Deaktivovaný'};
 
 function signIn() {
+  clearChoiceRecovery();
   clearCatalogRecovery();
   clearTrainingRecovery();
   user = csrf = snapshot = null;
@@ -52,22 +54,14 @@ function notice(text, error = false) {
 }
 
 async function api(path, options = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
-  try {
-    const response = await fetch(path, {...options, credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
-      headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf || '', ...options.headers}});
-    const body = response.status === 204 ? null : await response.json();
-    if (!response.ok) {
-      const code = body?.error?.code || (response.status === 422 ? 'validation' : 'internal_error');
-      if (code === 'unauthorized' && page !== 'login' && page !== 'register') signIn();
-      throw Object.assign(new Error(), {code});
-    }
-    return body;
-  } catch (error) {
-    if (error.code) throw error;
-    throw Object.assign(new Error(), {code: 'network'});
-  } finally { clearTimeout(timer); }
+  const {response, body} = await fetchJson(path, {...options, credentials: 'same-origin', cache: 'no-store',
+    headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf || '', ...options.headers}});
+  if (!response.ok) {
+    const code = body?.error?.code || (response.status === 422 ? 'validation' : 'internal_error');
+    if (code === 'unauthorized' && page !== 'login' && page !== 'register') signIn();
+    throw Object.assign(new Error(), {code});
+  }
+  return body;
 }
 
 const started = training => Date.parse(training.starts_at) <= Date.now();
@@ -395,6 +389,7 @@ async function boot() {
   try {
     const session = await api('/session');
     user = session.user; csrf = session.csrf_token;
+    if (user?.role !== 'client') clearChoiceRecovery();
     if (user?.role !== 'admin') clearCatalogRecovery();
     if (user?.role !== 'trainer') clearTrainingRecovery();
     if (page === 'register') {
@@ -410,6 +405,7 @@ async function boot() {
         try {
           const result = await api('/login', {method: 'POST', body: JSON.stringify({username: $('#username').value, password: $('#password').value})});
           if (result.user.id !== user?.id) {
+            clearChoiceRecovery();
             clearCatalogRecovery();
             clearTrainingRecovery();
           }
@@ -423,6 +419,7 @@ async function boot() {
       $('#logout').disabled = true;
       try {
         await api('/logout', {method: 'POST'});
+        clearChoiceRecovery();
         clearCatalogRecovery();
         clearTrainingRecovery();
         window.location.assign('/login');
@@ -436,6 +433,11 @@ async function boot() {
         if (user) { notice(messages[error.code] || messages.internal_error, true); $('#logout').disabled = false; }
       }
     });
+    if (page === 'memberships') {
+      await setupMemberships({accountId: user.id, api, element, notice, messages, signIn,
+        refreshToken: token => { csrf = token; }});
+      return;
+    }
     if (page === 'profile') {
       await setupProfile();
       return;

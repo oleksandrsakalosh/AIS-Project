@@ -50,6 +50,13 @@ Otvorte http://127.0.0.1:8000. Heslo predpripravených účtov je `Demo123!`. Re
 3. V okne klienta kliknite na **Rezervovať miesto** pri zobrazenom tréningu. Aplikácia obnoví údaje a vyžiada nové potvrdenie. Rezervujte aktualizovaný termín.
 4. V okne trénera obnovte zoznam a upravte tréning. Termín, aktivita a priestor sa uzamknú. Uložte kapacitu 1 a skontrolujte plnú obsadenosť. Po zrušení rezervácie klientom sa miesto uvoľní a údaje o tréningu zostanú uzamknuté. [Overenie INC-04](reports/validation-inc-04.md)
 
+**INC-05 · Výber členstva a história.** Ak používate staršiu databázu, pred spustením servera ju aktualizujte podľa README bez resetu.
+
+1. Prihláste sa ako nový klient z INC-01 a otvorte **Členstvo**. Porovnajte 30 dní za 30 € a 90 dní za 75 €. Vyberte **Vybrať 90 dní → Uložiť výber**.
+2. Obnovte stránku a kliknite na **Otvoriť výber**. Skontrolujte cenu a dĺžku. Ďalší výber zatiaľ nemožno uložiť. V rozvrhu stále nemáte aktívne členstvo.
+3. Vráťte sa do **Členstva**, otvorte výber a kliknite na **Zrušiť výber**. Najprv odmietnite potvrdenie a skontrolujte, že výber zostal uložený. Potom zrušenie potvrďte. Uložte 30 dní. V histórii vidíte oba výbery aj čas zrušenia.
+4. Prihláste sa ako `anna`. Výbery iného klienta neuvidíte. Uložte vlastný výber a overte, že platnosť aktívneho členstva sa nezmenila. Platba a aktivácia sú odložené na INC-06. [Overenie INC-05](reports/validation-inc-05.md)
+
 Zachovanie dát možno overiť zastavením a opätovným spustením servera bez resetu. Súbeh posledného miesta overujú automatické testy s nezávislými požiadavkami; rýchle klikanie v jednom prehliadači ho nedokazuje.
 
 ```powershell

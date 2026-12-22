@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {submitOnce} from '../app/static/mutations.mjs';
+import {fetchJson, submitOnce} from '../app/static/mutations.mjs';
+
+for (const stage of ['request', 'response body']) {
+  test('SC-M10: timeout during ' + stage + ' leaves the save outcome uncertain', async t => {
+    const send = t.mock.method(globalThis, 'fetch', async (_, {signal}) => {
+      const wait = () => new Promise((_, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason), {once: true});
+      });
+      return stage === 'request' ? wait() : {status: 201, json: wait};
+    });
+    await assert.rejects(fetchJson('/api/memberships/checkouts', {method: 'POST'}, 5),
+      error => error.code === 'network' && error.cause.name === 'AbortError');
+    assert.equal(send.mock.callCount(), 1);
+  });
+}
 
 test('SC-P20: lost committed response reconciles without replaying the POST', async () => {
   let posts = 0, persisted = 0, visible = 0;

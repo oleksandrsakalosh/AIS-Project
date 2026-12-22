@@ -71,7 +71,13 @@ def remove_inc03_schema(conn):
 
 
 def remove_inc04_schema(conn):
+    remove_inc05_schema(conn)
     conn.execute("DROP TABLE training_creates")
     conn.execute("DROP INDEX training_by_trainer")
     conn.execute("DROP INDEX training_by_room")
     conn.execute("ALTER TABLE trainings DROP COLUMN version")
+
+
+def remove_inc05_schema(conn):
+    conn.execute("DROP TABLE membership_checkouts")
+    conn.execute("DROP TABLE membership_plans")

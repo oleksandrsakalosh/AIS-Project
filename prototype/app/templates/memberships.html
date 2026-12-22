@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Moje členstvo{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">KLIENTSKA ZÓNA</p><h1>Moje <em>členstvo.</em></h1>
+    <p>Na rezerváciu tréningu potrebujete aktívne členstvo.</p></div>
+  <button id="choice-refresh" class="button button-outline" disabled>Obnoviť údaje</button>
+</section>
+<div id="choices" data-account="{{ user.id }}" aria-busy="true">
+  <div class="toolbar"><div class="membership" id="current-period">Načítavam členstvo…</div>
+    <a class="button button-outline" href="/schedule">Rozvrh tréningov ↗</a></div>
+  <section><h2>Uložený výber</h2><div id="saved-choice"></div></section>
+  <section>
+    <h2>Ponuka členstiev</h2>
+    <p class="muted">Uloženie výberu neaktivuje členstvo. Platba zatiaľ nie je dostupná.</p>
+    <div id="choice-plans" class="cards"></div>
+  </section>
+  <section>
+    <h2>História</h2>
+    <h3 class="date-label">Členstvá</h3><div id="periods"></div>
+    <h3 class="date-label">Výbery</h3><div id="choice-history" class="reservation-list"></div>
+  </section>
+</div>
+{% endblock %}

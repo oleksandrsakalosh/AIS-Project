@@ -243,6 +243,48 @@ class MembershipResponse(BaseModel):
     membership: MembershipView | None
 
 
+class Selection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    plan_id: AccountNumber
+    plan_version: AccountNumber
+    request_id: RequestID
+
+
+class MembershipError(BaseModel):
+    class Detail(BaseModel):
+        code: str
+        message: str
+
+    error: Detail
+
+
+class Plan(BaseModel):
+    plan_id: AccountNumber
+    plan_version: AccountNumber
+    name: Annotated[str, Field(min_length=1, max_length=80)]
+    amount_minor: AccountNumber
+    currency: Literal["EUR"]
+    duration_days: AccountNumber
+
+
+class Plans(BaseModel):
+    items: list[Plan]
+
+
+class Checkout(BaseModel):
+    checkout_id: AccountNumber
+    request_id: RequestID
+    plan: Plan
+    status: Literal["pending", "abandoned"]
+    created_at: str
+    abandoned_at: str | None
+
+
+class MembershipHistory(BaseModel):
+    memberships: list[MembershipView]
+    checkouts: list[Checkout]
+
+
 class ReservationView(BaseModel):
     id_rezervacie: int
     id_treningu: int

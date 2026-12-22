@@ -153,3 +153,23 @@
 .training-card h3, .training-details, .reservation-info { overflow-wrap: anywhere; }
 #training-form input { min-width: 0; max-width: 100%; }
 #training-form h2, #training-trainer { overflow-wrap: anywhere; }
+
+#choices { overflow-wrap: anywhere; }
+#choices section + section { margin-top: 40px; }
+#choices .reservation-row { align-items: center; padding: 18px 22px; gap: 12px; }
+#choices .reservation-row p { margin: 4px 0 0; }
+#choices .reservation-row button { flex-shrink: 0; }
+#choice-plans .training-card h3 { margin-top: 0; }
+#choice-plans .choice-preview { border-color: #749342; background: #edf3df; }
+#choice-plans .button + .button { margin-top: 10px; }
+.choice-price { font-size: 30px; font-weight: 650; color: var(--green); margin: 8px 0 18px; }
+@media (min-width: 601px) {
+  #choice-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  #choices .reservation-row { align-items: stretch; }
+  .header-inner nav { gap: 4px 18px; }
+}
+@media (max-width: 1050px) {
+  .header-inner { flex-wrap: wrap; }
+}

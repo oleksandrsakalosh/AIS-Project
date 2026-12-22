@@ -1,17 +1,19 @@
 """HTTP adapters for the local sports-centre application."""
 from pathlib import Path
+import json
 import os
 import sqlite3
 from typing import Annotated
 
-from fastapi import FastAPI, Request, Response, Path as PathField
+from fastapi import Depends, FastAPI, Header, Request, Response, Path as PathField
+from fastapi.security import APIKeyCookie
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import accounts, auth, booking, catalog, membership, schedule, trainer_schedule
+from . import accounts, auth, booking, catalog, checkouts, membership, schedule, trainer_schedule
 from .db import Database, DEFAULT_DB, utc_now
 from .errors import BusinessError, error_body
 from .models import (BookingInput, LoginInput, TrainingList, MembershipResponse,
@@ -20,7 +22,8 @@ from .models import (BookingInput, LoginInput, TrainingList, MembershipResponse,
                      LoginView, SessionView, StaffRegistration, CatalogKind, CatalogList,
                      CatalogEntry, CatalogCreate, CatalogRename, CatalogDeactivate,
                      TrainerCatalogView, TrainerLinkUpdate, TrainingCreate, TrainingEdit,
-                     TrainingEditorItem, TrainerScheduleView)
+                     TrainingEditorItem, TrainerScheduleView, Selection, Plans, MembershipHistory, Checkout,
+                     MembershipError)
 
 HERE = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(HERE / "templates"))
@@ -30,20 +33,53 @@ ADMIN = "/api/admin/accounts"
 CATALOG = "/api/admin/catalog"
 TRAINER_SCHEDULE = "/api/trainer/schedule"
 TRAINER_SCHEDULE_PAGE = "/staff/training-schedule"
+MEMBERSHIPS = "/api/memberships"
+CHECKOUTS = MEMBERSHIPS + "/checkouts"
+MEMBER_SESSION = [Depends(APIKeyCookie(name=auth.COOKIE, scheme_name="Session", auto_error=False))]
+CSRFHeader = Annotated[str, Header(alias="X-CSRF-Token")]
+MEMBER_ERRORS = {
+    status: {"model": MembershipError, "description": reason}
+    for status, reason in [(401, "unauthorized"), (403, "forbidden"), (422, "validation"),
+                           (500, "internal_error"), (503, "storage_unavailable")]
+}
+CHECKOUT_ERRORS = {**MEMBER_ERRORS, 404: {"model": MembershipError, "description": "checkout_not_found"}}
+WRITE_DENIED = {"model": MembershipError, "description": "forbidden or csrf_invalid"}
 CLIENT_ROUTES = ("/memberships/current", "/reservations", PROFILE)
 ROLE_LABELS = {"client": "Klient", "trainer": "Tréner", "reception": "Recepcia", "admin": "Administrátor"}
-AdminID = Annotated[str, PathField(pattern=r"^[0-9]+$")]
+DecimalID = Annotated[str, PathField(pattern=r"^[0-9]+$")]
 
 
-def admin_id_number(value):
+def id_number(value):
     digits = value.lstrip("0")
     if not digits or len(digits) > 16 or int(digits) > 9007199254740991:
         raise BusinessError(422, "validation")
     return int(digits)
 
 
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate JSON field")
+    return fields
+
+
+async def validate_membership_request(request):
+    if request.url.query:
+        raise BusinessError(422, "validation")
+    raw = await request.body()
+    if request.method != "POST":
+        if raw:
+            raise BusinessError(422, "validation")
+        return
+    # Check before FastAPI collapses duplicate JSON keys.
+    try:
+        json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+    except (ValueError, RecursionError) as exc:
+        raise BusinessError(422, "validation") from exc
+
+
 def create_app(db_path=None, clock=utc_now):
-    application = FastAPI(title="POC-BOOKING-API", version="0.4.0")
+    application = FastAPI(title="POC-BOOKING-API", version="0.5.0")
     application.state.db = Database(db_path or os.environ.get("POC_DB_PATH", DEFAULT_DB), clock)
     db = application.state.db
     application.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
@@ -51,7 +87,7 @@ def create_app(db_path=None, clock=utc_now):
     def storage_error(request, status, code):
         if request.method == "GET" and request.url.path in (
             "/login", "/register", "/profile", "/schedule", "/my-reservations", "/staff",
-            "/admin/accounts", "/admin/catalog", TRAINER_SCHEDULE_PAGE,
+            "/admin/accounts", "/admin/catalog", TRAINER_SCHEDULE_PAGE, "/memberships",
         ):
             return HTMLResponse(
                 '<!doctype html><html lang="sk"><meta charset="utf-8"><title>Údaje sú nedostupné</title>'
@@ -67,7 +103,8 @@ def create_app(db_path=None, clock=utc_now):
         catalog_route = path == CATALOG or path.startswith(CATALOG + "/")
         trainer_route = path == TRAINER_SCHEDULE or path.startswith(TRAINER_SCHEDULE + "/")
         admin = catalog_route or path == ADMIN or path.startswith(ADMIN + "/")
-        client_only = path in CLIENT_ROUTES or path.startswith("/reservations/")
+        membership_route = path.startswith(MEMBERSHIPS + "/")
+        client_only = membership_route or path in CLIENT_ROUTES or path.startswith("/reservations/")
         protected = admin or client_only or path == "/trainings"
         signup = path == REGISTRATION and method == "POST"
         session_endpoint = path in ("/login", "/logout") and method == "POST"
@@ -85,7 +122,7 @@ def create_app(db_path=None, clock=utc_now):
                     raise BusinessError(403, "already_signed_in")
                 if method not in ("GET", "HEAD", "OPTIONS"):
                     auth.require_csrf(context, request.headers.get("X-CSRF-Token"))
-                if (admin or trainer_route) and method in ("POST", "PUT"):
+                if (admin or trainer_route or membership_route) and method in ("POST", "PUT"):
                     media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
                     if media_type != "application/json":
                         raise BusinessError(422, "validation")
@@ -95,6 +132,8 @@ def create_app(db_path=None, clock=utc_now):
                             (await request.body()).decode("utf-8")
                         except UnicodeDecodeError as exc:
                             raise BusinessError(422, "validation") from exc
+                if membership_route:
+                    await validate_membership_request(request)
             response = await call_next(request)
         except BusinessError as exc:
             response = JSONResponse(error_body(exc.code), status_code=exc.status)
@@ -114,7 +153,7 @@ def create_app(db_path=None, clock=utc_now):
 
     @application.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
-        if request.url.path in (REGISTRATION, PROFILE) or request.url.path.startswith((ADMIN, CATALOG, TRAINER_SCHEDULE)):
+        if request.url.path in (REGISTRATION, PROFILE) or request.url.path.startswith((ADMIN, CATALOG, TRAINER_SCHEDULE, MEMBERSHIPS)):
             # FastAPI's default validation response can include submitted values.
             return JSONResponse(error_body("validation"), status_code=422)
         if request.url.path == "/login":
@@ -188,13 +227,13 @@ def create_app(db_path=None, clock=utc_now):
         return accounts.provision_staff(db, request.state.cookie, data)
 
     @application.put(ADMIN + "/{account_id}/status", response_model=AccountView)
-    def admin_status(account_id: AdminID, data: AccountStatusUpdate, request: Request):
-        return accounts.change_account(db, request.state.cookie, admin_id_number(account_id),
+    def admin_status(account_id: DecimalID, data: AccountStatusUpdate, request: Request):
+        return accounts.change_account(db, request.state.cookie, id_number(account_id),
                                        data.expected_version, status=data.status)
 
     @application.put(ADMIN + "/{account_id}/role", response_model=AccountView)
-    def admin_role(account_id: AdminID, data: AccountRoleUpdate, request: Request):
-        return accounts.change_account(db, request.state.cookie, admin_id_number(account_id),
+    def admin_role(account_id: DecimalID, data: AccountRoleUpdate, request: Request):
+        return accounts.change_account(db, request.state.cookie, id_number(account_id),
                                        data.expected_version, role=data.role)
 
     @application.get(CATALOG + "/{kind}", response_model=CatalogList)
@@ -206,16 +245,16 @@ def create_app(db_path=None, clock=utc_now):
         return catalog.create_entry(db, request.state.cookie, kind, data)
 
     @application.put(CATALOG + "/{kind}/{entry_id}/name", response_model=CatalogEntry)
-    def catalog_rename(kind: CatalogKind, entry_id: AdminID, data: CatalogRename, request: Request):
-        return catalog.rename_entry(db, request.state.cookie, kind, admin_id_number(entry_id), data)
+    def catalog_rename(kind: CatalogKind, entry_id: DecimalID, data: CatalogRename, request: Request):
+        return catalog.rename_entry(db, request.state.cookie, kind, id_number(entry_id), data)
 
     @application.put(CATALOG + "/{kind}/{entry_id}/status", response_model=CatalogEntry)
-    def catalog_deactivate(kind: CatalogKind, entry_id: AdminID, data: CatalogDeactivate, request: Request):
-        return catalog.deactivate_entry(db, request.state.cookie, kind, admin_id_number(entry_id), data)
+    def catalog_deactivate(kind: CatalogKind, entry_id: DecimalID, data: CatalogDeactivate, request: Request):
+        return catalog.deactivate_entry(db, request.state.cookie, kind, id_number(entry_id), data)
 
     @application.put(CATALOG + "/trainers/{entry_id}/account", response_model=TrainerCatalogView)
-    def catalog_link(entry_id: AdminID, data: TrainerLinkUpdate, request: Request):
-        return catalog.change_trainer_link(db, request.state.cookie, admin_id_number(entry_id), data)
+    def catalog_link(entry_id: DecimalID, data: TrainerLinkUpdate, request: Request):
+        return catalog.change_trainer_link(db, request.state.cookie, id_number(entry_id), data)
 
     @application.get(TRAINER_SCHEDULE, response_model=TrainerScheduleView)
     def trainer_snapshot(request: Request):
@@ -226,9 +265,9 @@ def create_app(db_path=None, clock=utc_now):
         return trainer_schedule.create(db, request.state.cookie, request.headers.get("X-CSRF-Token"), data)
 
     @application.put(TRAINER_SCHEDULE + "/{id_treningu}", response_model=TrainingEditorItem)
-    def trainer_edit(id_treningu: AdminID, data: TrainingEdit, request: Request):
+    def trainer_edit(id_treningu: DecimalID, data: TrainingEdit, request: Request):
         return trainer_schedule.edit(db, request.state.cookie, request.headers.get("X-CSRF-Token"),
-                                     admin_id_number(id_treningu), data)
+                                     id_number(id_treningu), data)
 
     @application.get("/trainings", response_model=TrainingList)
     def get_trainings(request: Request):
@@ -242,6 +281,36 @@ def create_app(db_path=None, clock=utc_now):
             now = db.clock()
             user = auth.authorize(conn, request.state.cookie, now, "client")
             return {"membership": membership.membership_view(conn, user["id"], now)}
+
+    @application.get(MEMBERSHIPS + "/plans", response_model=Plans, operation_id="M2",
+                     dependencies=MEMBER_SESSION, responses=MEMBER_ERRORS)
+    def membership_plans(request: Request):
+        return checkouts.plans(db, request.state.cookie)
+
+    @application.get(MEMBERSHIPS + "/history", response_model=MembershipHistory, operation_id="M3",
+                     dependencies=MEMBER_SESSION, responses=MEMBER_ERRORS)
+    def membership_history(request: Request):
+        return checkouts.history(db, request.state.cookie)
+
+    @application.post(CHECKOUTS, status_code=201, response_model=Checkout, operation_id="M4",
+                      dependencies=MEMBER_SESSION, responses={
+                          **MEMBER_ERRORS, 403: WRITE_DENIED,
+                          404: {"model": MembershipError, "description": "plan_not_found"},
+                          409: {"model": MembershipError,
+                                "description": "create_request_conflict, plan_changed or checkout_pending"},
+                      })
+    def save_selection(data: Selection, request: Request, csrf: CSRFHeader):
+        return checkouts.save(db, request.state.cookie, csrf, data)
+
+    @application.get(CHECKOUTS + "/{checkout_id}", response_model=Checkout, operation_id="M5",
+                     dependencies=MEMBER_SESSION, responses=CHECKOUT_ERRORS)
+    def checkout_detail(checkout_id: DecimalID, request: Request):
+        return checkouts.detail(db, request.state.cookie, id_number(checkout_id))
+
+    @application.delete(CHECKOUTS + "/{checkout_id}", response_model=Checkout, operation_id="M6",
+                        dependencies=MEMBER_SESSION, responses={**CHECKOUT_ERRORS, 403: WRITE_DENIED})
+    def abandon_selection(checkout_id: DecimalID, request: Request, csrf: CSRFHeader):
+        return checkouts.abandon(db, request.state.cookie, csrf, id_number(checkout_id))
 
     @application.get("/reservations", response_model=ReservationList)
     def get_reservations(request: Request):
@@ -290,6 +359,10 @@ def create_app(db_path=None, clock=utc_now):
     @application.get("/profile", include_in_schema=False)
     def profile_page(request: Request):
         return page(request, "profile", "client")
+
+    @application.get("/memberships", include_in_schema=False)
+    def memberships_page(request: Request):
+        return page(request, "memberships", "client")
 
     @application.get("/schedule", include_in_schema=False)
     def schedule_page(request: Request):
