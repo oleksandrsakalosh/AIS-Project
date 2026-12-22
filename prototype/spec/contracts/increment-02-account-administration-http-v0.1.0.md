@@ -8,7 +8,7 @@ The user confirmed the recommended answers to **DEC-C01** and **DEC-C09** and au
 
 INC-02 adds a local bootstrap administrator, an administrator-only account list and staff provisioning, account disable/re-enable, staff role changes, and a read-only reception view of the schedule and occupancy. It implements the account and access part of **R-07 / CP-01** after INC-01. The project names the Administrator as the R-07 owner, links it to R-54 and C-39, and references AC-07-1. The scenarios below give local acceptance detail for that reference and for I-05. [Project PDF, pp. 15–17](../../../docs/Informačný_systém_pre_správu_športového_centra.pdf) · [GAP analysis, pp. 5–6](../../../docs/GAP_Analysis_IS_sportoveho_centra.pdf)
 
-The manifest records INC-01, the approved booking contract and this contract's approval. The INC-02 entry and DEC-C01/09 in course preparation supplied the prepared scope. DEC-C08 is already confirmed. [Current manifest](../manifest.yaml) · [Course preparation](course-project-preparation.md) · [INC-01 decision and delivered interface](../inc-01-client-account.md)
+The manifest records INC-01, the approved booking contract and this contract's approval. The INC-02 entry and DEC-C01/09 in course preparation supplied the prepared scope. DEC-C08 is already confirmed. [Current manifest](../manifest.yaml) · [Course preparation](../drafts/course-project-preparation.md) · [INC-01 decision and delivered interface](../inc-01-client-account.md)
 
 | EA evidence | Contract responsibility |
 | --- | --- |

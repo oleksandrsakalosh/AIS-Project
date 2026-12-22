@@ -2,7 +2,7 @@
 
 **2026-12-22 · IMPLEMENT_CHANGE · Local sports-centre prototype**
 
-The approved contract is INC-07-IN-APP-INBOX-HTTP v0.1.0. It records the user's authorization and DEC-C07, DEC-C21, DEC-C22 and DEC-C23. [Contract and approval](../spec/drafts/increment-07-in-app-inbox-http-v0.1.0.md#approval-record)
+The approved contract is INC-07-IN-APP-INBOX-HTTP v0.1.0. It records the user's authorization and DEC-C07, DEC-C21, DEC-C22 and DEC-C23. [Contract and approval](../spec/contracts/increment-07-in-app-inbox-http-v0.1.0.md#approval-record)
 
 The Slovak inbox lists a client's or trainer's own notices and saves read state per recipient. Booking, first cancellation and real training edits capture historical facts and recipients in the same SQLite transaction. Existing booking, staff and membership HTTP operations passed regression checks. Scope covers local in-app R-06 and the confirmation portion of AC-02-1, with R-07/I-05 access enforcement and the CP-08 dependency on booking and scheduling.
 

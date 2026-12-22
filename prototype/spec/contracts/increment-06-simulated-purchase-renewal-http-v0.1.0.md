@@ -4,7 +4,7 @@
 
 A client opens their saved choice on **Členstvo**, chooses a simulated result and confirms once. A successful simulation buys one period in the local demo. A decline or simulated timeout leaves a visible attempt and the choice open. The client can return later to see exactly what happened. **No money moves.** Booking remains a separate action.
 
-[Manifest](../manifest.yaml) · [Prepared INC-06 scope](course-project-preparation.md#implementation-increments) · [Decision proposals](course-project-preparation.md#decisions-for-the-user) · [INC-05 approval](increment-05-membership-selection-http-v0.1.0.md#approval-record) · [Booking approval](../approval-v0.1.1.md)
+[Manifest](../manifest.yaml) · [Prepared INC-06 scope](../drafts/course-project-preparation.md#implementation-increments) · [Decision proposals](../drafts/course-project-preparation.md#decisions-for-the-user) · [INC-05 approval](increment-05-membership-selection-http-v0.1.0.md#approval-record) · [Booking approval](../approval-v0.1.1.md)
 
 ## Approval record
 

@@ -6,7 +6,7 @@
 
 ## Scope and sources
 
-The manifest records local approval of INC-03-CATALOG-ADMIN-HTTP v0.1.0 and DEC-C02, DEC-C10, DEC-C11 and DEC-C12. Verification used the approved INC-03 contract, INC-02 account lifecycle and the POC-BOOKING-API v0.1.1 baseline. This report is the only repository change from this verification. Tests and browser sessions used disposable databases with fictional data. [Manifest](../spec/manifest.yaml) · [INC-03 contract](../spec/drafts/increment-03-catalog-administration-http-v0.1.0.md) · [INC-02 contract](../spec/drafts/increment-02-account-administration-http-v0.1.0.md) · [Booking baseline](../spec/prototype.md#6-approved-api-contract)
+The manifest records local approval of INC-03-CATALOG-ADMIN-HTTP v0.1.0 and DEC-C02, DEC-C10, DEC-C11 and DEC-C12. Verification used the approved INC-03 contract, INC-02 account lifecycle and the POC-BOOKING-API v0.1.1 baseline. This report is the only repository change from this verification. Tests and browser sessions used disposable databases with fictional data. [Manifest](../spec/manifest.yaml) · [INC-03 contract](../spec/contracts/increment-03-catalog-administration-http-v0.1.0.md) · [INC-02 contract](../spec/contracts/increment-02-account-administration-http-v0.1.0.md) · [Booking baseline](../spec/prototype.md#6-approved-api-contract)
 
 The archived project specification assigns R-05 to administrators and traces it to R-54, G-43 and AC-05-1. It also assigns R-07 account administration to administrators. The archived GAP analysis places CP-02 in Gap A, after CP-01 account administration and before CP-03 scheduling. The native EA baseline remains unverified. [Source archive, project specification pp. 15–19 and GAP analysis pp. 5–6](../../docs/docs.zip)
 

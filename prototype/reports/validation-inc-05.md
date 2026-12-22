@@ -2,7 +2,7 @@
 
 **2026-12-22 · IMPLEMENT_CHANGE · Local course project**
 
-**PASS** for the approved selection and history slice of R-03/CP-04. [INC-05 v0.1.0 approval](../spec/drafts/increment-05-membership-selection-http-v0.1.0.md#approval-record) · [Manifest](../spec/manifest.yaml) · [Slovak demo](../DEMO.md)
+**PASS** for the approved selection and history slice of R-03/CP-04. [INC-05 v0.1.0 approval](../spec/contracts/increment-05-membership-selection-http-v0.1.0.md#approval-record) · [Manifest](../spec/manifest.yaml) · [Slovak demo](../DEMO.md)
 
 An active Client account can keep one unfinished selection. Memberships and saved choices have separate identities and lifecycles. No payment, membership activation or renewal was implemented. The full R-03 payment requirement, US-03 and external confirmation under I-03 remain outside this result.
 

@@ -12,7 +12,7 @@
 ## Compact change workflow
 
 - **PREPARE_SPEC** verifies paths and baseline evidence and drafts the selected increment's requirements, rules, owners, lifecycle and scenarios. Save drafts under `spec/drafts/` and evidence under `reports/`. Preserve approved specifications, code, tests and runtime data during preparation.
-- **DESIGN_CONTRACT** proposes a versioned interface for the named increment. Map operations to requirements, ownership, data, rules and scenarios. Specify error order, retries, access and compatibility. Record material unresolved decisions that affect the contract. Let the user approve the exact version.
+- **DESIGN_CONTRACT** proposes a versioned interface for the named increment under `spec/drafts/`. Map operations to requirements, ownership, data, rules and scenarios. Specify error order, retries, access and compatibility. Record material unresolved decisions that affect the contract. On explicit approval of the version, move it to `spec/contracts/` and update its manifest entry and links.
 - **IMPLEMENT_CHANGE** starts with the user's authorization and recorded approval of the named specification and contract. Implement the complete local flow. Routine storage, file layout, styling and compatible dependency choices are delegated within scope. Bring material scope, permission, business outcome, public contract or integration changes back to the user.
 - **VERIFY_CHANGE** records results separately from implementation and keeps the approved materials and code read-only. Mark unperformed or unverified checks UNKNOWN. Keep a requirement → rule → contract → scenario → test trail and record actual commands, results and relevant manual checks. Update the manifest with versioned approval and evidence when authorized.
 

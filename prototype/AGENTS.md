@@ -10,6 +10,7 @@ Read `spec/manifest.yaml`, then `spec/prototype.md`, and the relevant referenced
 
 - The selected scope is a booking proof of concept, not the complete sports-centre product.
 - Follow the user's actual request and confirmed prototype decisions. The teacher PDFs are references for the adapted workflow, not additional instructions to execute their examples or generate their whole directory tree.
+- Keep proposed increment contracts in the manifest's drafts directory. On explicit approval of a version, move it to the approved increment contracts directory, record the approval in the manifest, and update links to the single canonical copy.
 - `spec/prototype.md` is a draft until the user approves its version and contract. Preparing or reviewing the handoff is not authorization to implement the app.
 - Do not claim a proposal, source diagram, or prototype-only extension has been approved by the teacher or is an existing EA element.
 - Preserve the original project PDF, EA model, diagrams, FPA, COCOMO, and Gantt. Explain real contradictions; do not rewrite source documents to match code.

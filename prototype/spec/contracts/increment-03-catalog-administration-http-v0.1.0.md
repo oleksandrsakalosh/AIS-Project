@@ -2,7 +2,7 @@
 
 **INC-03-CATALOG-ADMIN-HTTP v0.1.0 · Approved for local implementation · 2026-11-23**
 
-This contract uses the INC-03 scope in course-project preparation and the approved booking, client account and account administration baselines. Section 7 records local approval and `IMPLEMENT_CHANGE` authorization. [Current manifest](../manifest.yaml) · [Prepared scope and decisions](course-project-preparation.md#implementation-increments)
+This contract uses the INC-03 scope in course-project preparation and the approved booking, client account and account administration baselines. Section 7 records local approval and `IMPLEMENT_CHANGE` authorization. [Current manifest](../manifest.yaml) · [Prepared scope and decisions](../drafts/course-project-preparation.md#implementation-increments)
 
 ## 1. Scope and ownership
 
@@ -96,7 +96,7 @@ The user accepted all four recommendations below. The table preserves the altern
 | **DECISION REQUIRED · DEC-C11 · Duplicate catalog labels** | **Recommend** unique normalized room/activity labels within each kind, including inactive rows, and allow identical trainer names with distinct IDs. Alternatives are unique labels for every kind or repeated labels for every kind. Keep create request identity for retries in each option. | The recommendation lets two trainers share a name while keeping room/activity choices distinct and reserving archived names. Global uniqueness within each kind would require a distinguishing trainer label that also appears on the schedule. Allowing all duplicates would need visible identifiers in selection controls and could leave client-facing labels ambiguous. |
 | **DECISION REQUIRED · DEC-C12 · Reactivation** | **Recommend** the prepared add, edit and deactivate scope for INC-03, with reactivation deferred. Alternatively, allow admins to reactivate the same record via a versioned status change. | In v0.1.0 an inactive entry stays available for history and label correction. Its name remains reserved where uniqueness applies. Reactivation would add an `active` request, a transition and acceptance cases, including what happens to a retained trainer link and whether eligibility must be confirmed again before it becomes effective. |
 
-DEC-C01, DEC-C08 and DEC-C09 have recorded approvals. DEC-C03–DEC-C07 belong to later increments and need no answer to review INC-03. [Recorded decisions](course-project-preparation.md#decisions-for-the-user) · [INC-02 approval](increment-02-account-administration-http-v0.1.0.md#7-approval-and-decisions) · [INC-01 approval](../inc-01-client-account.md#dec-c08-user-decision)
+DEC-C01, DEC-C08 and DEC-C09 have recorded approvals. DEC-C03–DEC-C07 belong to later increments and need no answer to review INC-03. [Recorded decisions](../drafts/course-project-preparation.md#decisions-for-the-user) · [INC-02 approval](increment-02-account-administration-http-v0.1.0.md#7-approval-and-decisions) · [INC-01 approval](../inc-01-client-account.md#dec-c08-user-decision)
 
 ## 7. Approval
 

@@ -4,7 +4,7 @@
 
 **FAIL for full acceptance.** A lost logout response leaves private notices visible. Writes can succeed at session expiry, and migration accepts damaged inboxes. Two browser startup failures also affect recovery and availability. Ordinary booking, cancellation, training edits, delivery to the intended accounts, concurrent updates and transactional rollback passed.
 
-Reviewed the working tree over `c34e89f`, including untracked INC-07 files, against the [manifest](../spec/manifest.yaml), [approved INC-07 v0.1.0](../spec/drafts/increment-07-in-app-inbox-http-v0.1.0.md), [booking and API v0.1.1](../spec/prototype.md) and [INC-04](../spec/drafts/increment-04-trainer-scheduling-http-v0.1.0.md). Checked the [README](../README.md), [demo](../DEMO.md) and [implementation validation](validation-inc-07.md). Only this report was added. All probes used fictional users and disposable SQLite files. No changes to application code, tests, approvals, specifications or the running demo database.
+Reviewed the working tree over `c34e89f`, including untracked INC-07 files, against the [manifest](../spec/manifest.yaml), [approved INC-07 v0.1.0](../spec/contracts/increment-07-in-app-inbox-http-v0.1.0.md), [booking and API v0.1.1](../spec/prototype.md) and [INC-04](../spec/contracts/increment-04-trainer-scheduling-http-v0.1.0.md). Checked the [README](../README.md), [demo](../DEMO.md) and [implementation validation](validation-inc-07.md). Only this report was added. All probes used fictional users and disposable SQLite files. No changes to application code, tests, approvals, specifications or the running demo database.
 
 ## Scope and evidence
 
@@ -26,7 +26,7 @@ Automatic approval review blocked cleanup of the browser fixtures. Four ignored 
 
 ## INC-07 results
 
-Scenario numbers refer to [§5](../spec/drafts/increment-07-in-app-inbox-http-v0.1.0.md#5-consistency-and-acceptance) and the corresponding [notification tests](../tests/test_notifications.py). Results include the extra probes. A failure applies to the specific behavior identified.
+Scenario numbers refer to [§5](../spec/contracts/increment-07-in-app-inbox-http-v0.1.0.md#5-consistency-and-acceptance) and the corresponding [notification tests](../tests/test_notifications.py). Results include the extra probes. A failure applies to the specific behavior identified.
 
 | Scenario · rules · operations | Result and evidence |
 | --- | --- |

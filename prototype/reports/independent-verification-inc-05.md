@@ -4,7 +4,7 @@
 
 **FAIL for full acceptance.** The browser loses an unresolved save after its own timeout. The upgrade also accepts an unusable legacy database. Both failures were reproduced independently of the passing regression suite. The final section gives the steps.
 
-The [manifest](../spec/manifest.yaml) approves [INC-05 v0.1.0](../spec/drafts/increment-05-membership-selection-http-v0.1.0.md) alongside [booking v0.1.1](../spec/prototype.md). This review covers the working tree, including untracked INC-05 files. Only this report was added. Checks used fictional accounts and disposable SQLite files. The runtime database, implementation, tests, approvals and [implementation report](validation-inc-05.md) were left intact.
+The [manifest](../spec/manifest.yaml) approves [INC-05 v0.1.0](../spec/contracts/increment-05-membership-selection-http-v0.1.0.md) alongside [booking v0.1.1](../spec/prototype.md). This review covers the working tree, including untracked INC-05 files. Only this report was added. Checks used fictional accounts and disposable SQLite files. The runtime database, implementation, tests, approvals and [implementation report](validation-inc-05.md) were left intact.
 
 ## Scope and evidence
 

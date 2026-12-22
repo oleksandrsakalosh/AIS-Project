@@ -4,7 +4,7 @@
 
 A client who books a class can find the confirmation after signing in again. The assigned trainer sees that a place was booked, without seeing who booked it. A first cancellation and a saved change to a future class also leave notices. Each person marks their own notices read. The schedule and reservation history remain authoritative for current availability and booking state.
 
-[Active manifest](../manifest.yaml) · [Prepared INC-07 scope](course-project-preparation.md#implementation-increments) · [Prepared DEC-C07](course-project-preparation.md#decisions-for-the-user) · [Booking approval](../approval-v0.1.1.md)
+[Active manifest](../manifest.yaml) · [Prepared INC-07 scope](../drafts/course-project-preparation.md#implementation-increments) · [Prepared DEC-C07](../drafts/course-project-preparation.md#decisions-for-the-user) · [Booking approval](../approval-v0.1.1.md)
 
 ## Approval record
 

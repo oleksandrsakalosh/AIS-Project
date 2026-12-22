@@ -2,7 +2,7 @@
 
 **2026-11-23 · IMPLEMENT_CHANGE · Local sports-centre course app**
 
-**PASS** for the INC-02 account and access portion of R-07 / CP-01 and the applicable INC-01 and booking regressions. The user confirmed DEC-C01 and DEC-C09. The approved interface is INC-02-ACCOUNT-ADMIN-HTTP v0.1.0. [Contract and approval](../spec/drafts/increment-02-account-administration-http-v0.1.0.md#7-approval-and-decisions) · [Manifest](../spec/manifest.yaml)
+**PASS** for the INC-02 account and access portion of R-07 / CP-01 and the applicable INC-01 and booking regressions. The user confirmed DEC-C01 and DEC-C09. The approved interface is INC-02-ACCOUNT-ADMIN-HTTP v0.1.0. [Contract and approval](../spec/contracts/increment-02-account-administration-http-v0.1.0.md#7-approval-and-decisions) · [Manifest](../spec/manifest.yaml)
 
 ## Evidence
 

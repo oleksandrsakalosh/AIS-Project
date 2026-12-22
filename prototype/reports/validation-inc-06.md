@@ -2,7 +2,7 @@
 
 **2026-12-22 · IMPLEMENT_CHANGE · Local course project**
 
-[Approved contract v0.1.0](../spec/drafts/increment-06-simulated-purchase-renewal-http-v0.1.0.md#approval-record) · [Manifest](../spec/manifest.yaml) · [Demo walkthrough](../DEMO.md)
+[Approved contract v0.1.0](../spec/contracts/increment-06-simulated-purchase-renewal-http-v0.1.0.md#approval-record) · [Manifest](../spec/manifest.yaml) · [Demo walkthrough](../DEMO.md)
 
 The approved local slice of R-03 and CP-07 is implemented. An owned checkout can record a decline, timeout or successful simulation. Only success commits a settlement and one membership period. Checkout, payment and membership writes use one SQLite transaction. Existing booking routes use the effective period at booking time and preserve reservation ownership, capacity and cancellation rules.
 

@@ -2,7 +2,7 @@
 
 **2026-11-23 · IMPLEMENT_CHANGE · Local course project**
 
-**PASS** for trainer scheduling under DEC-C03, DEC-C04, DEC-C13 and DEC-C14. The live staff editor and scheduling API use the existing booking transaction boundary. All 125 Python tests and 3 JavaScript tests passed. Chrome exercised the trainer editor, the client booking flow and recovery from lost responses at desktop and phone widths. [Approved contract and approval](../spec/drafts/increment-04-trainer-scheduling-http-v0.1.0.md#7-approval) · [Manifest](../spec/manifest.yaml)
+**PASS** for trainer scheduling under DEC-C03, DEC-C04, DEC-C13 and DEC-C14. The live staff editor and scheduling API use the existing booking transaction boundary. All 125 Python tests and 3 JavaScript tests passed. Chrome exercised the trainer editor, the client booking flow and recovery from lost responses at desktop and phone widths. [Approved contract and approval](../spec/contracts/increment-04-trainer-scheduling-http-v0.1.0.md#7-approval) · [Manifest](../spec/manifest.yaml)
 
 ## Commands and results
 

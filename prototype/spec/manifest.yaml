@@ -14,6 +14,8 @@ paths:
   implementation_root: "prototype/"
   instructions: "prototype/AGENTS.md"
   specification: "prototype/spec/prototype.md"
+  proposed_contracts: "prototype/spec/drafts/"
+  approved_increment_contracts: "prototype/spec/contracts/"
   handoff: "prototype/README.md"
   prompts: "prototype/CODEX_PROMPTS.md"
 
@@ -28,7 +30,7 @@ local_increments:
   - id: "INC-01"
     requirements: ["R-01", "R-07 access subset"]
     status: "implemented"
-    authorization_and_http_interface: "prototype/spec/inc-01-client-account.md"
+    authorization_and_http_interface: "prototype/spec/contracts/inc-01-client-account.md"
     specification_draft: "prototype/spec/drafts/increment-01-client-registration.md"
     validation: "prototype/reports/validation-inc-01.md"
   - id: "INC-02"
@@ -38,7 +40,7 @@ local_increments:
       id: "INC-02-ACCOUNT-ADMIN-HTTP"
       version: "0.1.0"
       status: "approved"
-      location: "prototype/spec/drafts/increment-02-account-administration-http-v0.1.0.md"
+      location: "prototype/spec/contracts/increment-02-account-administration-http-v0.1.0.md"
     decisions: ["DEC-C01", "DEC-C09"]
     approval_evidence: "User confirmation and IMPLEMENT_CHANGE authorization on 2026-11-23, recorded in contract section 7"
     validation: "prototype/reports/validation-inc-02.md"
@@ -49,7 +51,7 @@ local_increments:
       id: "INC-03-CATALOG-ADMIN-HTTP"
       version: "0.1.0"
       status: "approved"
-      location: "prototype/spec/drafts/increment-03-catalog-administration-http-v0.1.0.md"
+      location: "prototype/spec/contracts/increment-03-catalog-administration-http-v0.1.0.md"
     decisions: ["DEC-C02", "DEC-C10", "DEC-C11", "DEC-C12"]
     approval_evidence: "User confirmation and IMPLEMENT_CHANGE authorization on 2026-11-23, recorded in contract section 7"
     validation: "prototype/reports/validation-inc-03.md"
@@ -60,7 +62,7 @@ local_increments:
       id: "INC-04-TRAINER-SCHEDULING-HTTP"
       version: "0.1.0"
       status: "approved"
-      location: "prototype/spec/drafts/increment-04-trainer-scheduling-http-v0.1.0.md"
+      location: "prototype/spec/contracts/increment-04-trainer-scheduling-http-v0.1.0.md"
     decisions: ["DEC-C03", "DEC-C04", "DEC-C13", "DEC-C14"]
     approval_evidence: "User approval and IMPLEMENT_CHANGE authorization on 2026-11-23, recorded in contract section 7"
     validation: "prototype/reports/validation-inc-04.md"
@@ -72,7 +74,7 @@ local_increments:
       id: "INC-05-MEMBERSHIP-SELECTION-HTTP"
       version: "0.1.0"
       status: "approved"
-      location: "prototype/spec/drafts/increment-05-membership-selection-http-v0.1.0.md"
+      location: "prototype/spec/contracts/increment-05-membership-selection-http-v0.1.0.md"
     decisions: ["DEC-C05", "DEC-C06", "DEC-C15", "DEC-C16"]
     approval_evidence: "User confirmation and IMPLEMENT_CHANGE authorization on 2026-12-22 in contract Approval record. INC-05 only. No payments or activation."
     validation: "prototype/reports/validation-inc-05.md"
@@ -84,7 +86,7 @@ local_increments:
       id: "INC-06-SIMULATED-PURCHASE-RENEWAL-HTTP"
       version: "0.1.0"
       status: "approved"
-      location: "prototype/spec/drafts/increment-06-simulated-purchase-renewal-http-v0.1.0.md"
+      location: "prototype/spec/contracts/increment-06-simulated-purchase-renewal-http-v0.1.0.md"
     decisions: ["DEC-C05", "DEC-C06", "DEC-C17", "DEC-C18", "DEC-C19", "DEC-C20"]
     approval_evidence: "User confirmation and IMPLEMENT_CHANGE authorization on 2026-12-22 in contract Approval record. Local simulation only."
     validation: "prototype/reports/validation-inc-06.md"
@@ -97,7 +99,7 @@ local_increments:
       id: "INC-07-IN-APP-INBOX-HTTP"
       version: "0.1.0"
       status: "approved"
-      location: "prototype/spec/drafts/increment-07-in-app-inbox-http-v0.1.0.md"
+      location: "prototype/spec/contracts/increment-07-in-app-inbox-http-v0.1.0.md"
     decisions: ["DEC-C07", "DEC-C21", "DEC-C22", "DEC-C23"]
     approval_evidence: "User confirmation and IMPLEMENT_CHANGE authorization on 2026-12-22, recorded in contract Approval record."
     validation: "prototype/reports/validation-inc-07.md"

@@ -2,7 +2,7 @@
 
 2026-11-23 · Local sports-centre course project · **INC-03-CATALOG-ADMIN-HTTP v0.1.0**
 
-**PASS for the implemented catalog and trainer-link scope.** The administrator can add, rename and deactivate trainers, activities and rooms. An explicit trainer link activates the previously approved account assignment guard. Existing schedule and history projections resolve catalog entries by ID and show their current labels. [Contract and approval](../spec/drafts/increment-03-catalog-administration-http-v0.1.0.md) · [Manifest](../spec/manifest.yaml)
+**PASS for the implemented catalog and trainer-link scope.** The administrator can add, rename and deactivate trainers, activities and rooms. An explicit trainer link activates the previously approved account assignment guard. Existing schedule and history projections resolve catalog entries by ID and show their current labels. [Contract and approval](../spec/contracts/increment-03-catalog-administration-http-v0.1.0.md) · [Manifest](../spec/manifest.yaml)
 
 ## Checks run
 

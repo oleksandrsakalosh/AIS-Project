@@ -2,7 +2,7 @@
 
 2026-11-23 · VERIFY_CHANGE · Sports-centre booking prototype
 
-**FAIL for full acceptance.** Two cases reproduced independently. The trainer list collapses a one-hour session across the Bratislava fall clock change to a single displayed time. A schema 0.4.0 database with a capacity above the new editor limit upgrades successfully, then the trainer's entire editor list returns `500`. Both findings have reproduction steps below. [Approved INC-04 contract](../spec/drafts/increment-04-trainer-scheduling-http-v0.1.0.md) · [Approval manifest](../spec/manifest.yaml)
+**FAIL for full acceptance.** Two cases reproduced independently. The trainer list collapses a one-hour session across the Bratislava fall clock change to a single displayed time. A schema 0.4.0 database with a capacity above the new editor limit upgrades successfully, then the trainer's entire editor list returns `500`. Both findings have reproduction steps below. [Approved INC-04 contract](../spec/contracts/increment-04-trainer-scheduling-http-v0.1.0.md) · [Approval manifest](../spec/manifest.yaml)
 
 The local R-04 / CP-03 scheduling flow passed ordinary publication, ownership, editing and capacity checks. R-02 / CP-05 booking and cancellation, R-07 trainer access and the R-05 / CP-02 catalog guards passed the applicable verification checks. Membership eligibility still uses seeded data. Verification used fictional accounts and disposable databases, with application, tests, approvals and specifications read-only. [Booking baseline](../spec/prototype.md) · [Prepared increment scope](../spec/drafts/course-project-preparation.md#implementation-increments)
 
@@ -47,7 +47,7 @@ The listed tests ran in the full suite. Independent browser and API probes suppl
 2. In **Moje tréningy**, create a class with start and end both at Bratislava wall time `2027-10-31 02:30`. Pick `UTC+02:00` for start and `UTC+01:00` for end. Save before that date.
 3. Read the class in the trainer list and in **Spoločný rozvrh**. The trainer list shows `31. 10. 2027, 2:30:00` with no end or offsets. The shared schedule shows `02:30 UTC+02:00 — 02:30 UTC+01:00`. Reopening the editor restores both selections, and the saved endpoints are `00:30Z` and `01:30Z`.
 
-The trainer card uses `Intl.DateTimeFormat.formatRange` without offsets, so it collapses the two identical local times. The trainer list needs to represent both endpoints of the saved interval under the editor read and Bratislava time policy. [Trainer card](../app/static/trainer-schedule.mjs#L108) · [Contract §3](../spec/drafts/increment-04-trainer-scheduling-http-v0.1.0.md#3-browser-and-http-operations)
+The trainer card uses `Intl.DateTimeFormat.formatRange` without offsets, so it collapses the two identical local times. The trainer list needs to represent both endpoints of the saved interval under the editor read and Bratislava time policy. [Trainer card](../app/static/trainer-schedule.mjs#L108) · [Contract §3](../spec/contracts/increment-04-trainer-scheduling-http-v0.1.0.md#3-browser-and-http-operations)
 
 ### 2. Upgrade accepts a legacy capacity that breaks the trainer editor read
 
@@ -55,4 +55,4 @@ The trainer card uses `Intl.DateTimeFormat.formatRange` without offsets, so it c
 2. Run the current `python -m app.migrate --db <db>`. It exits 0 and reports `Demo database upgraded.`
 3. Run the current app against `<db>` and sign in as `trener`. `GET /trainings` returns `200`. `GET /api/trainer/schedule` returns `500 {"error":{"code":"internal_error","message":"internal error"}}`. In the browser this prevents the trainer from loading any of their future sessions in the editor.
 
-The migration accepts the old capacity, while the editor response model rejects values above `9007199254740991`. A migration that cannot preserve valid editor reads must fail safely under BR-S06. The standard seeded capacities fall within the new range. [Migration check](../app/migrate.py#L57) · [Editor response model](../app/models.py#L180) · [Contract §4](../spec/drafts/increment-04-trainer-scheduling-http-v0.1.0.md#4-state-duplicates-and-concurrent-writes)
+The migration accepts the old capacity, while the editor response model rejects values above `9007199254740991`. A migration that cannot preserve valid editor reads must fail safely under BR-S06. The standard seeded capacities fall within the new range. [Migration check](../app/migrate.py#L57) · [Editor response model](../app/models.py#L180) · [Contract §4](../spec/contracts/increment-04-trainer-scheduling-http-v0.1.0.md#4-state-duplicates-and-concurrent-writes)

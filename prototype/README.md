@@ -4,17 +4,17 @@ Working local proof of concept for **POC-BOOKING specification v0.1.1** and **PO
 
 **INC-01** adds client registration and display-name editing. From the login screen select **Zaregistrujte sa**, create a fictional account, then sign in manually. Use **Môj profil** to change the display name. A new client can view the schedule immediately and needs an active membership to book. See [DEC-C08 and the account interface](spec/inc-01-client-account.md) and [INC-01 validation](reports/validation-inc-01.md).
 
-**INC-02** adds account administration and read-only reception access. Bootstrap the first administrator locally, then sign in and open **Účty** to provision staff, change staff roles and deactivate or reactivate accounts. See the [approved INC-02 contract](spec/drafts/increment-02-account-administration-http-v0.1.0.md) and [INC-02 validation](reports/validation-inc-02.md).
+**INC-02** adds account administration and read-only reception access. Bootstrap the first administrator locally, then sign in and open **Účty** to provision staff, change staff roles and deactivate or reactivate accounts. See the [approved INC-02 contract](spec/contracts/increment-02-account-administration-http-v0.1.0.md) and [INC-02 validation](reports/validation-inc-02.md).
 
-**INC-03** adds **Katalóg** to the administrator’s staff portal. Manage trainers, activities and rooms there. Use **Prepojenie účtu** on a trainer record to link an active Trainer login explicitly. Future classes protect their catalog references and existing trainer links. Catalog renames appear on the schedule and in reservation history. [Approved INC-03 contract](spec/drafts/increment-03-catalog-administration-http-v0.1.0.md) · [INC-03 validation](reports/validation-inc-03.md)
+**INC-03** adds **Katalóg** to the administrator’s staff portal. Manage trainers, activities and rooms there. Use **Prepojenie účtu** on a trainer record to link an active Trainer login explicitly. Future classes protect their catalog references and existing trainer links. Catalog renames appear on the schedule and in reservation history. [Approved INC-03 contract](spec/contracts/increment-03-catalog-administration-http-v0.1.0.md) · [INC-03 validation](reports/validation-inc-03.md)
 
-**INC-04** adds **Moje tréningy** for linked trainers. Create an individual future session, set its capacity, and edit its details until the first reservation. After that, future sessions allow capacity edits at or above confirmed occupancy. Publish and edit directly in the shared schedule. [Approved INC-04 contract](spec/drafts/increment-04-trainer-scheduling-http-v0.1.0.md) · [INC-04 validation](reports/validation-inc-04.md)
+**INC-04** adds **Moje tréningy** for linked trainers. Create an individual future session, set its capacity, and edit its details until the first reservation. After that, future sessions allow capacity edits at or above confirmed occupancy. Publish and edit directly in the shared schedule. [Approved INC-04 contract](spec/contracts/increment-04-trainer-scheduling-http-v0.1.0.md) · [INC-04 validation](reports/validation-inc-04.md)
 
-**INC-05** adds **Členstvo** for signed-in clients. Compare 30 days (€30) and 90 days (€75), keep one unfinished selection and review your history. A saved selection is unpaid until a purchase succeeds. [Approved INC-05 contract](spec/drafts/increment-05-membership-selection-http-v0.1.0.md#approval-record) · [INC-05 validation](reports/validation-inc-05.md)
+**INC-05** adds **Členstvo** for signed-in clients. Compare 30 days (€30) and 90 days (€75), keep one unfinished selection and review your history. A saved selection is unpaid until a purchase succeeds. [Approved INC-05 contract](spec/contracts/increment-05-membership-selection-http-v0.1.0.md#approval-record) · [INC-05 validation](reports/validation-inc-05.md)
 
-**INC-06** adds simulated purchase and manual renewal to **Členstvo**. Open a saved choice, pick a simulated outcome and confirm. Success grants one period immediately or after the current period. The history shows success, decline and simulated timeout. After an interrupted response the page checks the saved attempt before offering a retry. [Approved INC-06 contract](spec/drafts/increment-06-simulated-purchase-renewal-http-v0.1.0.md#approval-record) · [INC-06 validation](reports/validation-inc-06.md)
+**INC-06** adds simulated purchase and manual renewal to **Členstvo**. Open a saved choice, pick a simulated outcome and confirm. Success grants one period immediately or after the current period. The history shows success, decline and simulated timeout. After an interrupted response the page checks the saved attempt before offering a retry. [Approved INC-06 contract](spec/contracts/increment-06-simulated-purchase-renewal-http-v0.1.0.md#approval-record) · [INC-06 validation](reports/validation-inc-06.md)
 
-**INC-07** adds **Oznámenia** for clients and trainers. A new booking and its first cancellation notify the client and the effectively linked trainer. A saved training edit notifies the trainer and clients who hold confirmed places at that moment. Open the inbox to see event-time details and mark individual notices as read. [Approved INC-07 contract](spec/drafts/increment-07-in-app-inbox-http-v0.1.0.md#approval-record) · [INC-07 validation](reports/validation-inc-07.md)
+**INC-07** adds **Oznámenia** for clients and trainers. A new booking and its first cancellation notify the client and the effectively linked trainer. A saved training edit notifies the trainer and clients who hold confirmed places at that moment. Open the inbox to see event-time details and mark individual notices as read. [Approved INC-07 contract](spec/contracts/increment-07-in-app-inbox-http-v0.1.0.md#approval-record) · [INC-07 validation](reports/validation-inc-07.md)
 
 ## Spustenie vo Windows PowerShell
 
@@ -183,14 +183,3 @@ The teacher's three PDFs are methodological reference material. This package del
 
 The prototype is complete when the specified scenarios work, not merely when a server starts or pages look finished.
 
-## References for the proposed setup
-
-All three teacher PDFs were available and read on 2026-11-16 after the initial review. Their relevant sections support selecting one coherent feature, explicit approval and evidence. This user-approved compact adaptation does not claim full v4 compliance or teacher approval. No referenced source was unavailable during the implementation turn.
-
-- Teacher: `course_resources/SDD_framework_pre_studentov_v4.pdf`, especially pp. 2-3, 8-9, 12-15, and 18.
-- Teacher: `course_resources/SDD_AI_RULES_v4.pdf`, especially pp. 1-7, for separating drafts, decisions, and implementation evidence.
-- Teacher: `course_resources/SDD_PROJECT_TEMPLATE_v4.pdf`, especially pp. 1-5 and 12-16.
-- FastAPI templates: https://fastapi.tiangolo.com/advanced/templates/
-- FastAPI testing: https://fastapi.tiangolo.com/tutorial/testing/
-- Python SQLite: https://docs.python.org/3/library/sqlite3.html
-- Codex instructions: https://developers.openai.com/codex/guides/agents-md/

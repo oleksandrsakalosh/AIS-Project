@@ -4,7 +4,7 @@
 
 **FAIL for full acceptance.** SC-Y10 can show an unknown result and invite a resend after history already confirms a decline. SC-Y15 accepts an inconsistent paid period and a missing uniqueness index. Ordinary purchases, renewal handover, contention and rollback passed the exercised cases.
 
-Reviewed the working tree over `82da47e`, including untracked files, against the [manifest](../spec/manifest.yaml), [INC-06 v0.1.0](../spec/drafts/increment-06-simulated-purchase-renewal-http-v0.1.0.md), [booking and API v0.1.1](../spec/prototype.md), [README](../README.md) and [demo](../DEMO.md). This report is separate from [implementation validation](validation-inc-06.md). No source, tests, approvals, specification or working database changes. Disposable databases and fictional clients only.
+Reviewed the working tree over `82da47e`, including untracked files, against the [manifest](../spec/manifest.yaml), [INC-06 v0.1.0](../spec/contracts/increment-06-simulated-purchase-renewal-http-v0.1.0.md), [booking and API v0.1.1](../spec/prototype.md), [README](../README.md) and [demo](../DEMO.md). This report is separate from [implementation validation](validation-inc-06.md). No source, tests, approvals, specification or working database changes. Disposable databases and fictional clients only.
 
 ## Scope and execution
 

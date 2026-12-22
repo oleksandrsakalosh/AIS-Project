@@ -4,7 +4,7 @@
 
 A client can compare fictional plans, save one choice, come back to it, abandon it and inspect their own history. **Saving a choice never buys a membership or unlocks booking.** A new client can leave with a saved checkout and still see “Nemáte evidované členstvo” on the schedule. An active client keeps exactly the period they had.
 
-[Current manifest](../manifest.yaml) · [Prepared INC-05 scope](course-project-preparation.md#implementation-increments) · [DEC-C05 and DEC-C06](course-project-preparation.md#decisions-for-the-user) · [Approved baseline](../prototype.md#6-approved-api-contract) · [Approval evidence](../approval-v0.1.1.md)
+[Current manifest](../manifest.yaml) · [Prepared INC-05 scope](../drafts/course-project-preparation.md#implementation-increments) · [DEC-C05 and DEC-C06](../drafts/course-project-preparation.md#decisions-for-the-user) · [Approved baseline](../prototype.md#6-approved-api-contract) · [Approval evidence](../approval-v0.1.1.md)
 
 The INC-05 row and linked decisions in course preparation define the scope. The user confirmed the recommended branch in §§2–5 and §7. Section 6 preserves the options presented at review.
 
@@ -163,7 +163,7 @@ Each new M operation inherits R-07/C-39/I-05, Users and Permissions (session, Cl
 
 ## 6. Decisions presented for approval
 
-DEC-C05 and DEC-C06 come from [preparation](course-project-preparation.md#decisions-for-the-user). DEC-C15 and DEC-C16 are local additions. The [approval record](#approval-record) resolves all four rows for this increment.
+DEC-C05 and DEC-C06 come from [preparation](../drafts/course-project-preparation.md#decisions-for-the-user). DEC-C15 and DEC-C16 are local additions. The [approval record](#approval-record) resolves all four rows for this increment.
 
 | Open decision | Recommendation and effect for the client | Alternative and contract impact |
 | --- | --- | --- |
