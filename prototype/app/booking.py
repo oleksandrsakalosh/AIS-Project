@@ -2,7 +2,7 @@
 from .auth import authorize
 from .db import instant, stamp
 from .errors import BusinessError
-from .membership import effective_state, get_membership
+from .membership import effective_grant, periods
 
 
 def check_training(training, now):
@@ -10,8 +10,8 @@ def check_training(training, now):
         raise BusinessError(409, "training_started")
 
 
-def check_membership(membership, now):
-    if membership is None or effective_state(membership, now) != "active":
+def check_membership(rows, now):
+    if effective_grant(rows, now) is None:
         raise BusinessError(403, "membership_inactive")
 
 
@@ -27,8 +27,8 @@ def create_reservation(db, cookie, requested_client_id, training_id):
         if conn.execute("SELECT 1 FROM reservations WHERE user_id=? AND training_id=? AND status='confirmed'",
                         (user_id, training_id)).fetchone():
             raise BusinessError(409, "duplicate_reservation")
-        membership = get_membership(conn, user_id)
-        check_membership(membership, db.clock())
+        memberships = periods(conn, user_id)
+        check_membership(memberships, db.clock())
         count = conn.execute("SELECT COUNT(*) FROM reservations WHERE training_id=? AND status='confirmed'",
                              (training_id,)).fetchone()[0]
         if count >= training["capacity"]:
@@ -36,7 +36,7 @@ def create_reservation(db, cookie, requested_client_id, training_id):
         # Fresh after lock acquisition/retries and reads, immediately before write/commit.
         now = db.clock()
         check_training(training, now)
-        check_membership(membership, now)
+        check_membership(memberships, now)
         cursor = conn.execute("INSERT INTO reservations(user_id,training_id,status,created_at) VALUES (?,?,'confirmed',?)",
                               (user_id, training_id, stamp(now)))
         result = {"id_rezervacie": cursor.lastrowid, "stav": "confirmed"}

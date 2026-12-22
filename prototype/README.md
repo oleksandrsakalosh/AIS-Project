@@ -10,7 +10,9 @@ Working local proof of concept for **POC-BOOKING specification v0.1.1** and **PO
 
 **INC-04** adds **Moje tréningy** for linked trainers. Create an individual future session, set its capacity, and edit its details until the first reservation. After that, future sessions allow capacity edits at or above confirmed occupancy. Publish and edit directly in the shared schedule. [Approved INC-04 contract](spec/drafts/increment-04-trainer-scheduling-http-v0.1.0.md) · [INC-04 validation](reports/validation-inc-04.md)
 
-**INC-05** adds **Členstvo** for signed-in clients. Compare 30 days (€30) and 90 days (€75), save one selection, reopen it or abandon it, and review your history. Existing members can save too. A saved selection does not activate or extend a membership. Payments remain deferred. [Approved INC-05 contract](spec/drafts/increment-05-membership-selection-http-v0.1.0.md#approval-record) · [INC-05 validation](reports/validation-inc-05.md)
+**INC-05** adds **Členstvo** for signed-in clients. Compare 30 days (€30) and 90 days (€75), keep one unfinished selection and review your history. A saved selection is unpaid until a purchase succeeds. [Approved INC-05 contract](spec/drafts/increment-05-membership-selection-http-v0.1.0.md#approval-record) · [INC-05 validation](reports/validation-inc-05.md)
+
+**INC-06** adds simulated purchase and manual renewal to **Členstvo**. Open a saved choice, pick a simulated outcome and confirm. Success grants one period immediately or after the current period. The history shows success, decline and simulated timeout. After an interrupted response the page checks the saved attempt before offering a retry. [Approved INC-06 contract](spec/drafts/increment-06-simulated-purchase-renewal-http-v0.1.0.md#approval-record) · [INC-06 validation](reports/validation-inc-06.md)
 
 ## Spustenie vo Windows PowerShell
 
@@ -46,7 +48,7 @@ The seeded accounts below use **`Demo123!`**. For staff administration, run `app
 
 The SQLite database is `prototype/runtime/booking.sqlite3`, with WAL sidecar files while running. Runtime files, sessions and `.venv` are ignored by `prototype/.gitignore`; do not commit or share them. Database initialization is explicit: the server never seeds or resets automatically. Repeating `python -m app.seed` preserves existing data and the original saved training dates. Future dates are relative to the original seed timestamp, so reset old demo data before a later presentation.
 
-For an existing database at schema 0.1.1, 0.2.0, 0.3.0, 0.4.0 or 0.5.0, stop the server and run the explicit upgrade to **0.6.0** from `prototype/`. It preserves accounts, eligible sessions, memberships, bookings, catalog references, trainer links and existing receipts. From versions before 0.4.0, catalog rows become active and trainers start unlinked. Trainings from before 0.5.0 receive edit version 1. Upgrade and fresh setup both supply two fictional plans and initially empty checkout history. Repeating the upgrade preserves saved choices.
+For an existing database at schema 0.1.1 through 0.7.0, stop the server and run the explicit upgrade to **0.7.1** from `prototype/`. It preserves account and membership IDs, periods, bookings, eligible sessions, catalog references, trainer links, saved choices and receipts. Databases before 0.6.0 gain two fictional plans and empty selection history. Databases before 0.7.0 gain empty simulated payment history. On 0.7.0, migration validates existing paid periods and copies the original dates into their settlement receipts. The command refuses inconsistent data or a missing or invalid pending-checkout index. Refresh open Členstvo tabs after restarting the upgraded server.
 
 ```powershell
 & .\.venv\Scripts\python.exe -m app.migrate
@@ -80,7 +82,7 @@ The optional JavaScript tests cover mutation recovery and training time display.
 node --test tests/mutations.test.mjs tests/training-times.test.mjs
 ```
 
-See [DEMO.md](DEMO.md) for the Slovak walkthrough and the linked validation reports for results. The live API schema at `/openapi.json` and `/docs` reports version 0.5.0 and includes five new operations under `/api/memberships`. `spec/openapi.generated.json` records the original 0.1.1 booking API. The versioned contracts govern behavior. [Booking contract](spec/prototype.md#6-approved-api-contract) · [INC-02 contract](spec/drafts/increment-02-account-administration-http-v0.1.0.md) · [INC-03 contract](spec/drafts/increment-03-catalog-administration-http-v0.1.0.md) · [INC-04 contract](spec/drafts/increment-04-trainer-scheduling-http-v0.1.0.md) · [INC-05 contract](spec/drafts/increment-05-membership-selection-http-v0.1.0.md)
+See [DEMO.md](DEMO.md) for the Slovak walkthrough and the linked validation reports. The live API schema at `/openapi.json` and `/docs` reports version 0.6.0 and includes the simulated attempt POST and status GET. Membership history now includes multiple periods and attempts. Checkout detail can return `settled`, and abandoning a settled checkout returns 409. `spec/openapi.generated.json` records the original 0.1.1 booking API. See the [booking contract](spec/prototype.md#6-approved-api-contract) and the [manifest](spec/manifest.yaml) for the versioned contracts.
 
 ### Implementation notes and limits
 

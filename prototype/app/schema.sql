@@ -11,12 +11,13 @@ CREATE TABLE users (
 );
 CREATE TABLE memberships (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id),
+    user_id INTEGER NOT NULL REFERENCES users(id),
     kind TEXT NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('active','pending','expired')),
     valid_from TEXT NOT NULL,
-    valid_until TEXT NOT NULL CHECK (valid_until > valid_from)
+    valid_until TEXT NOT NULL
 );
+CREATE INDEX membership_by_user ON memberships(user_id);
 CREATE TABLE activities (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,

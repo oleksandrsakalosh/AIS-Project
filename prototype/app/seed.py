@@ -6,7 +6,7 @@ import sqlite3
 
 from .auth import hash_password
 from .db import DEFAULT_DB, utc_now, stamp
-from .migrate import SCHEMA_VERSION, create_membership_choices
+from .migrate import SCHEMA_VERSION, add_settlement_receipt_dates, create_membership_choices, create_purchase_records
 
 
 def initialize(path=DEFAULT_DB, *, reset=False, now=None):
@@ -23,7 +23,7 @@ def initialize(path=DEFAULT_DB, *, reset=False, now=None):
             if "metadata" not in tables or connection.execute("SELECT value FROM metadata WHERE key='application'").fetchone() != ("POC-BOOKING",):
                 raise ValueError("Refusing to reset a database not owned by this demo")
             connection.execute("PRAGMA foreign_keys=OFF")
-            for table in ("membership_checkouts", "membership_plans",
+            for table in ("simulated_settlements", "payment_attempts", "membership_checkouts", "membership_plans",
                           "sessions", "reservations", "training_creates", "trainings", "memberships", "catalog_creates",
                           "users", "activities", "trainers", "rooms", "metadata"):
                 connection.execute(f'DROP TABLE IF EXISTS "{table}"')  # fixed internal names only
@@ -34,6 +34,8 @@ def initialize(path=DEFAULT_DB, *, reset=False, now=None):
         connection.execute("INSERT INTO metadata VALUES ('seeded_at',?)", (stamp(now),))
         connection.execute("INSERT INTO metadata VALUES ('schema_version',?)", (SCHEMA_VERSION,))
         create_membership_choices(connection)
+        create_purchase_records(connection)
+        add_settlement_receipt_dates(connection)
         password_hash = hash_password("Demo123!")
         connection.executemany("INSERT INTO users(id,username,password_hash,role) VALUES (?,?,?,?)", [
             (1, "anna", password_hash, "client"), (2, "boris", password_hash, "client"),

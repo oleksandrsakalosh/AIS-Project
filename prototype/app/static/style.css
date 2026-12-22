@@ -161,6 +161,21 @@
 #choices .reservation-row button { flex-shrink: 0; }
 #choice-plans .training-card h3 { margin-top: 0; }
 #choice-plans .choice-preview { border-color: #749342; background: #edf3df; }
+.simulation { margin-top: 12px; }
+.simulation h3 { margin-top: 0; }
+.simulation select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--green);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fbfcf8;
+  min-height: 44px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+.simulation select:focus-visible { outline: 3px solid #8da83f; outline-offset: 3px; }
 #choice-plans .button + .button { margin-top: 10px; }
 .choice-price { font-size: 30px; font-weight: 650; color: var(--green); margin: 8px 0 18px; }
 @media (min-width: 601px) {

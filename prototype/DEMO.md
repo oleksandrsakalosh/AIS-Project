@@ -1,6 +1,6 @@
 # Päťminútová ukážka: rezervácia tréningu
 
-Špecifikácia **POC-BOOKING v0.1.1**, kontrakt **POC-BOOKING-API v0.1.1**. Ide o lokálny prototyp s fiktívnymi údajmi; nie o platby, notifikácie ani úplný informačný systém.
+Špecifikácia **POC-BOOKING v0.1.1**, kontrakt **POC-BOOKING-API v0.1.1**. Lokálny prototyp používa fiktívne údaje a simulované platby.
 
 ## Príprava
 
@@ -55,7 +55,13 @@ Otvorte http://127.0.0.1:8000. Heslo predpripravených účtov je `Demo123!`. Re
 1. Prihláste sa ako nový klient z INC-01 a otvorte **Členstvo**. Porovnajte 30 dní za 30 € a 90 dní za 75 €. Vyberte **Vybrať 90 dní → Uložiť výber**.
 2. Obnovte stránku a kliknite na **Otvoriť výber**. Skontrolujte cenu a dĺžku. Ďalší výber zatiaľ nemožno uložiť. V rozvrhu stále nemáte aktívne členstvo.
 3. Vráťte sa do **Členstva**, otvorte výber a kliknite na **Zrušiť výber**. Najprv odmietnite potvrdenie a skontrolujte, že výber zostal uložený. Potom zrušenie potvrďte. Uložte 30 dní. V histórii vidíte oba výbery aj čas zrušenia.
-4. Prihláste sa ako `anna`. Výbery iného klienta neuvidíte. Uložte vlastný výber a overte, že platnosť aktívneho členstva sa nezmenila. Platba a aktivácia sú odložené na INC-06. [Overenie INC-05](reports/validation-inc-05.md)
+4. Prihláste sa ako `anna`. Uložte vlastný výber a overte, že história zobrazuje iba vaše údaje a platnosť aktívneho členstva zostala rovnaká. [Overenie INC-05](reports/validation-inc-05.md)
+
+**INC-06 · Simulovaný nákup a obnovenie**
+
+1. Prihláste sa ako nový klient. V časti **Členstvo** si uložte výber na 30 dní a otvorte ho. Vyberte **Zamietnutie**, potvrďte simuláciu a skontrolujte výsledok v histórii. Zopakujte s možnosťou **Časový limit**. Výber zostane uložený bez aktívneho členstva.
+2. Vyberte **Úspech** a potvrďte. História ukáže jeden úspešný výsledok a nové aktívne obdobie. Obnovte stránku, otvorte detail výsledku a prejdite do rozvrhu. Rezerváciu vytvorte ako samostatný krok.
+3. Prihláste sa ako `anna` s aktívnym členstvom a vykonajte úspešnú simuláciu na 90 dní. Nové obdobie začne presne na konci aktuálneho. Ďalšie obnovenie bude možné, keď sa začne naplánované obdobie. [Overenie INC-06](reports/validation-inc-06.md)
 
 Zachovanie dát možno overiť zastavením a opätovným spustením servera bez resetu. Súbeh posledného miesta overujú automatické testy s nezávislými požiadavkami; rýchle klikanie v jednom prehliadači ho nedokazuje.
 

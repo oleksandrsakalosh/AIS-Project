@@ -59,7 +59,7 @@ async function api(path, options = {}) {
   if (!response.ok) {
     const code = body?.error?.code || (response.status === 422 ? 'validation' : 'internal_error');
     if (code === 'unauthorized' && page !== 'login' && page !== 'register') signIn();
-    throw Object.assign(new Error(), {code});
+    throw Object.assign(new Error(), {code, status: response.status});
   }
   return body;
 }

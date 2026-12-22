@@ -7,7 +7,7 @@ import pytest
 from app import checkouts
 from app.db import stamp
 from app.main import create_app
-from app.migrate import upgrade
+from app.migrate import SCHEMA_VERSION, upgrade
 from app.seed import initialize
 from conftest import book, code, count, remove_inc05_schema
 from test_accounts import CLIENT, SIGNUP, login
@@ -43,7 +43,7 @@ def test_SC_M01_M02_new_client_empty_and_reopen(demo):
         assert 'href="/memberships"' in client.get(page).text
     page = client.get("/memberships")
     assert page.status_code == 200 and "Uložený výber" in page.text
-    assert client.get(HISTORY).json() == {"memberships": [], "checkouts": []}
+    assert client.get(HISTORY).json() == {"memberships": [], "checkouts": [], "attempts": []}
     plans = client.get(PLANS).json()["items"]
     assert plans == [{"plan_id": i, "plan_version": 1, "name": f"{days} dní", "duration_days": days,
                       "amount_minor": cents, "currency": "EUR"}
@@ -61,7 +61,7 @@ def test_SC_M01_M02_new_client_empty_and_reopen(demo):
     reopened = demo.client(application=create_app(demo.path, demo.clock))
     login(reopened)
     assert reopened.get(PLANS).json() == {"items": []}
-    assert reopened.get(HISTORY).json() == {"memberships": [], "checkouts": [item]}
+    assert reopened.get(HISTORY).json() == {"memberships": [], "checkouts": [item], "attempts": []}
     assert reopened.get(path(item)).json() == save(reopened, data) == item
 
 
@@ -138,7 +138,8 @@ def test_SC_M07_access_and_ownership(demo, admin):
             assert res.headers["cache-control"] == "no-store"
     a, b = demo.client("anna"), demo.client("boris")
     item = save(a, selection())
-    assert b.get(HISTORY).json() == {"checkouts": [], "memberships": [b.get(CURRENT).json()["membership"]]}
+    assert b.get(HISTORY).json() == {"checkouts": [], "memberships": [b.get(CURRENT).json()["membership"]],
+                                    "attempts": []}
     for method in (b.get, b.delete):
         foreign = method(path(item))
         code(foreign, 404, "checkout_not_found")
@@ -266,7 +267,7 @@ def test_SC_M13_booking_waits_for_selection_across_expiry(demo, monkeypatch):
     assert count(demo) == 1
 
 
-@pytest.mark.parametrize("version", ["0.5.0", "0.6.0"])
+@pytest.mark.parametrize("version", ["0.5.0", SCHEMA_VERSION])
 @pytest.mark.parametrize("damage", ["RENAME TO unavailable_memberships", "RENAME COLUMN valid_until TO missing_end"])
 def test_SC_M14_refuse_unusable_memberships(demo, version, damage):
     with demo.db.transaction(write=True) as conn:

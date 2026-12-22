@@ -79,5 +79,18 @@ def remove_inc04_schema(conn):
 
 
 def remove_inc05_schema(conn):
+    remove_inc06_schema(conn)
     conn.execute("DROP TABLE membership_checkouts")
     conn.execute("DROP TABLE membership_plans")
+
+
+def remove_inc06_schema(conn):
+    conn.execute("DROP TABLE simulated_settlements")
+    conn.execute("DROP TABLE payment_attempts")
+    conn.execute("DROP INDEX checkout_owner")
+    conn.execute("DROP INDEX one_pending_checkout")
+    conn.execute("ALTER TABLE membership_checkouts DROP COLUMN settled_at")
+    conn.execute("CREATE UNIQUE INDEX one_pending_checkout ON membership_checkouts(user_id) "
+                 "WHERE abandoned_at IS NULL")
+    conn.execute("DROP INDEX membership_by_user")
+    conn.execute("CREATE UNIQUE INDEX legacy_membership_owner ON memberships(user_id)")

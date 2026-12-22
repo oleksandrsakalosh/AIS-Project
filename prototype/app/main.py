@@ -23,7 +23,8 @@ from .models import (BookingInput, LoginInput, TrainingList, MembershipResponse,
                      CatalogEntry, CatalogCreate, CatalogRename, CatalogDeactivate,
                      TrainerCatalogView, TrainerLinkUpdate, TrainingCreate, TrainingEdit,
                      TrainingEditorItem, TrainerScheduleView, Selection, Plans, MembershipHistory, Checkout,
-                     MembershipError)
+                     MembershipError, SavedCheckout, AbandonedCheckout, Simulation, RequestID,
+                     PaymentAttempt, SuccessfulAttempt)
 
 HERE = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(HERE / "templates"))
@@ -35,6 +36,7 @@ TRAINER_SCHEDULE = "/api/trainer/schedule"
 TRAINER_SCHEDULE_PAGE = "/staff/training-schedule"
 MEMBERSHIPS = "/api/memberships"
 CHECKOUTS = MEMBERSHIPS + "/checkouts"
+ATTEMPTS = CHECKOUTS + "/{checkout_id}/attempts"
 MEMBER_SESSION = [Depends(APIKeyCookie(name=auth.COOKIE, scheme_name="Session", auto_error=False))]
 CSRFHeader = Annotated[str, Header(alias="X-CSRF-Token")]
 MEMBER_ERRORS = {
@@ -44,6 +46,15 @@ MEMBER_ERRORS = {
 }
 CHECKOUT_ERRORS = {**MEMBER_ERRORS, 404: {"model": MembershipError, "description": "checkout_not_found"}}
 WRITE_DENIED = {"model": MembershipError, "description": "forbidden or csrf_invalid"}
+Y1_ERRORS = {
+    **MEMBER_ERRORS, 403: WRITE_DENIED,
+    **{status: {"model": MembershipError, "description": reason}
+       for status, reason in [
+           (402, "payment_declined"), (404, "checkout_not_found or plan_not_found"),
+           (409, "attempt_conflict, checkout_abandoned, checkout_settled, plan_changed or renewal_scheduled"),
+           (504, "gateway_timeout"),
+       ]},
+}
 CLIENT_ROUTES = ("/memberships/current", "/reservations", PROFILE)
 ROLE_LABELS = {"client": "Klient", "trainer": "Tréner", "reception": "Recepcia", "admin": "Administrátor"}
 DecimalID = Annotated[str, PathField(pattern=r"^[0-9]+$")]
@@ -79,7 +90,7 @@ async def validate_membership_request(request):
 
 
 def create_app(db_path=None, clock=utc_now):
-    application = FastAPI(title="POC-BOOKING-API", version="0.5.0")
+    application = FastAPI(title="POC-BOOKING-API", version="0.6.0")
     application.state.db = Database(db_path or os.environ.get("POC_DB_PATH", DEFAULT_DB), clock)
     db = application.state.db
     application.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
@@ -292,7 +303,7 @@ def create_app(db_path=None, clock=utc_now):
     def membership_history(request: Request):
         return checkouts.history(db, request.state.cookie)
 
-    @application.post(CHECKOUTS, status_code=201, response_model=Checkout, operation_id="M4",
+    @application.post(CHECKOUTS, status_code=201, response_model=SavedCheckout, operation_id="M4",
                       dependencies=MEMBER_SESSION, responses={
                           **MEMBER_ERRORS, 403: WRITE_DENIED,
                           404: {"model": MembershipError, "description": "plan_not_found"},
@@ -300,17 +311,36 @@ def create_app(db_path=None, clock=utc_now):
                                 "description": "create_request_conflict, plan_changed or checkout_pending"},
                       })
     def save_selection(data: Selection, request: Request, csrf: CSRFHeader):
-        return checkouts.save(db, request.state.cookie, csrf, data)
+        return checkouts.save(db, request.state.cookie, csrf, data).model_dump()
 
     @application.get(CHECKOUTS + "/{checkout_id}", response_model=Checkout, operation_id="M5",
                      dependencies=MEMBER_SESSION, responses=CHECKOUT_ERRORS)
     def checkout_detail(checkout_id: DecimalID, request: Request):
         return checkouts.detail(db, request.state.cookie, id_number(checkout_id))
 
-    @application.delete(CHECKOUTS + "/{checkout_id}", response_model=Checkout, operation_id="M6",
-                        dependencies=MEMBER_SESSION, responses={**CHECKOUT_ERRORS, 403: WRITE_DENIED})
+    @application.delete(CHECKOUTS + "/{checkout_id}", response_model=AbandonedCheckout, operation_id="M6",
+                        dependencies=MEMBER_SESSION, responses={
+                            **CHECKOUT_ERRORS, 403: WRITE_DENIED,
+                            409: {"model": MembershipError, "description": "checkout_settled"},
+                        })
     def abandon_selection(checkout_id: DecimalID, request: Request, csrf: CSRFHeader):
-        return checkouts.abandon(db, request.state.cookie, csrf, id_number(checkout_id))
+        return checkouts.abandon(db, request.state.cookie, csrf, id_number(checkout_id)).model_dump()
+
+    @application.post(ATTEMPTS, status_code=201, response_model=SuccessfulAttempt, operation_id="Y1",
+                      dependencies=MEMBER_SESSION, responses=Y1_ERRORS)
+    def simulate_purchase(checkout_id: DecimalID, data: Simulation, request: Request, csrf: CSRFHeader):
+        status, body = checkouts.simulate(db, request.state.cookie, csrf, id_number(checkout_id), data)
+        if status != 201:
+            return JSONResponse(body, status_code=status)
+        return body
+
+    @application.get(ATTEMPTS + "/{attempt_id}", response_model=PaymentAttempt, operation_id="Y2",
+                     dependencies=MEMBER_SESSION, responses={
+                         **MEMBER_ERRORS,
+                         404: {"model": MembershipError, "description": "checkout_not_found or attempt_not_found"},
+                     })
+    def purchase_attempt(checkout_id: DecimalID, attempt_id: RequestID, request: Request):
+        return checkouts.attempt_detail(db, request.state.cookie, id_number(checkout_id), attempt_id)
 
     @application.get("/reservations", response_model=ReservationList)
     def get_reservations(request: Request):

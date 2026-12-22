@@ -275,14 +275,59 @@ class Checkout(BaseModel):
     checkout_id: AccountNumber
     request_id: RequestID
     plan: Plan
-    status: Literal["pending", "abandoned"]
+    status: Literal["pending", "abandoned", "settled"]
     created_at: str
     abandoned_at: str | None
+
+
+class SavedCheckout(Checkout):
+    status: Literal["pending"]
+    abandoned_at: None
+
+
+class AbandonedCheckout(Checkout):
+    status: Literal["abandoned"]
+    abandoned_at: str
+
+
+Scenario = Literal["success", "decline", "timeout"]
+
+
+class Simulation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    attempt_id: RequestID
+    scenario: Scenario
+
+
+class Settlement(BaseModel):
+    settlement_id: AccountNumber
+    id_clenstva: AccountNumber
+    valid_from: str
+    valid_until: str
+
+
+class PaymentAttempt(BaseModel):
+    attempt_id: RequestID
+    checkout_id: AccountNumber
+    simulated: Literal[True]
+    scenario: Scenario
+    outcome: Literal["settled", "declined", "timed_out"]
+    amount_minor: AccountNumber
+    currency: Literal["EUR"]
+    recorded_at: str
+    settlement: Settlement | None
+
+
+class SuccessfulAttempt(PaymentAttempt):
+    scenario: Literal["success"]
+    outcome: Literal["settled"]
+    settlement: Settlement
 
 
 class MembershipHistory(BaseModel):
     memberships: list[MembershipView]
     checkouts: list[Checkout]
+    attempts: list[PaymentAttempt]
 
 
 class ReservationView(BaseModel):

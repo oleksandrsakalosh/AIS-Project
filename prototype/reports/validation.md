@@ -1,6 +1,6 @@
 # Implementation validation: POC-BOOKING v0.1.1
 
-For subsequent increments, see [INC-01 validation](validation-inc-01.md), [INC-02 validation](validation-inc-02.md), [INC-03 validation](validation-inc-03.md) and [INC-04 validation](validation-inc-04.md).
+For subsequent increments, see [INC-01 validation](validation-inc-01.md), [INC-02 validation](validation-inc-02.md), [INC-03 validation](validation-inc-03.md), [INC-04 validation](validation-inc-04.md), [INC-05 validation](validation-inc-05.md) and [INC-06 validation](validation-inc-06.md).
 
 Date: **2026-11-16** (Europe/Budapest). Mode: **IMPLEMENT_CHANGE**.
 
